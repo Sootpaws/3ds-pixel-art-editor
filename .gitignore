@@ -1,2 +1,7 @@
 .envrc
+.direnv
+build
 result
+*.3dsx
+*.elf
+*.smdh

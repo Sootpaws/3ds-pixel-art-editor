@@ -18,7 +18,13 @@
                 pkgs = nixpkgs.legacyPackages.${system};
                 toolPkgs = toolchain.packages.${system};
             });
-        pixel-art-editor = { pkgs, toolPkgs, ... }: pkgs.stdenv.mkDerivation rec {
+        buildEnv = toolPkgs: rec {
+            DEVKITARM = "${toolPkgs.devkitarm-rules}/devkitARM";
+            DEVKITPRO = "${DEVKITARM}/..";
+            CTRULIB = "${toolPkgs.libctru}/libctru";
+            SPECDIR = "${toolPkgs.devkitarm-crtls}/devkitARM/arm-none-eabi/lib/";
+        };
+        pixel-art-editor = { pkgs, toolPkgs, ... }: pkgs.stdenv.mkDerivation (rec {
             pname = "pixel-art-editor";
             version = "0.1.0";
 
@@ -31,32 +37,19 @@
             sourceRoot = ".";
             postUnpack = "mv *-source ${pname}; cd ${pname}";
 
-            postPatch = ''
-                substituteInPlace Makefile \
-                    --replace-warn '3dsx.specs' '${toolPkgs.devkitarm-crtls}/devkitARM/arm-none-eabi/lib/3dsx.specs'
-            '';
-
             installPhase = "mkdir $out; cp ${pname}.3dsx $out";
-
-            DEVKITARM = "${toolPkgs.devkitarm-rules}/devkitARM";
-            DEVKITPRO = "${DEVKITARM}/..";
-            CTRULIB = "${toolPkgs.libctru}/libctru";
-        };
+        } // buildEnv toolPkgs);
     in {
         packages = forSystems (input: {
             pixel-art-editor = pixel-art-editor input;
         });
-        devShells = forSystems ({ system, pkgs, toolPkgs, ... }: rec {
-            default = pkgs.mkShell {
+        devShells = forSystems ({ system, pkgs, toolPkgs, ... }: {
+            default = pkgs.mkShell (rec {
                 packages = with toolPkgs; [
                     _3dslink
                     _3dstools
                 ];
-
-                DEVKITARM = "${toolPkgs.devkitarm-rules}/devkitARM";
-                DEVKITPRO = "${DEVKITARM}/..";
-                CTRULIB = "${toolPkgs.libctru}/libctru";
-            };
+            } // buildEnv toolPkgs);
         });
     };
 }
