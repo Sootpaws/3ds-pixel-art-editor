@@ -1,0 +1,45 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1778869304,
+        "narHash": "sha256-30sZNZoA1cqF5JNO9fVX+wgiQYjB7HJqqJ4ztCDeBZE=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "d233902339c02a9c334e7e593de68855ad26c4cb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "toolchain": "toolchain"
+      }
+    },
+    "toolchain": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1784137711,
+        "narHash": "sha256-yFJRvjUqcWgpaWB2ygVM3PW9ZJg3mShcLXipOaJyXA8=",
+        "path": "/home/sootpaws/Projects/3DS_Homebrew/Packages",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/sootpaws/Projects/3DS_Homebrew/Packages",
+        "type": "path"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
