@@ -11,7 +11,47 @@ u8 image[256][256];
 
 s16 ox;
 s16 oy;
-touchPosition lastTouch;
+u32 zoom;
+touchPosition last_touch;
+
+bool input() {
+    hidScanInput();
+    u32 keys = hidKeysHeld();
+
+    bool use_tool = keys & (KEY_L | KEY_R);
+    if (keys & KEY_START) return true;
+
+    // Drag delta
+    touchPosition current_touch;
+    hidTouchRead(&current_touch);
+    s16 dx = 0;
+    s16 dy = 0;
+    if (
+        last_touch.px != 0 && last_touch.py != 0 &&
+        current_touch.px != 0 && current_touch.py != 0
+    ) {
+        dx = current_touch.px - last_touch.px;
+        dy = current_touch.py - last_touch.py;
+    }
+    last_touch = current_touch;
+
+    if (use_tool) {
+        zoom -= dy;
+    } else {
+        ox += dx;
+        oy += dy;
+    }
+
+    printf("\x1b[2;0HImage offset: %hi , %hi    ", ox, oy);
+    if (use_tool) {
+        printf("\x1b[3;0HUse: E  ");
+    } else {
+        printf("\x1b[3;0HUse:   D");
+    }
+    printf("\x1b[4;0HZoom: %hu (%lu)          ", (u16)(zoom >> 4), zoom);
+
+    return false;
+}
 
 void render() {
     // Get framebuffer for this frame
@@ -56,32 +96,13 @@ int main(int argc, char** argv) {
     }
     ox = 0;
     oy = 0;
-    lastTouch.px = 0;
-    lastTouch.py = 0;
+    zoom = 256 << 4;
+    last_touch.px = 0;
+    last_touch.py = 0;
 
 	// Main loop
 	while (aptMainLoop()) {
-		// Scan all the inputs. This should be done once for each frame
-		hidScanInput();
-
-		// hidKeysDown returns information about which buttons have been just
-		// pressed (and they weren't in the previous frame)
-		u32 kDown = hidKeysDown();
-
-		if (kDown & KEY_START) break; // break in order to return to hbmenu
-
-        touchPosition currentTouch;
-        hidTouchRead(&currentTouch);
-        if (
-            lastTouch.px != 0 && lastTouch.py != 0 &&
-            currentTouch.px != 0 && currentTouch.py != 0
-        ) {
-            ox += currentTouch.px - lastTouch.px;
-            oy += currentTouch.py - lastTouch.py;
-        }
-        lastTouch = currentTouch;
-    	printf("\x1b[2;0HImage offset: %hi , %hi    ", ox, oy);
-
+        if (input()) break;
         render();
 		gspWaitForVBlank();
 	}
