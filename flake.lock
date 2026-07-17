@@ -29,14 +29,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1784137711,
-        "narHash": "sha256-yFJRvjUqcWgpaWB2ygVM3PW9ZJg3mShcLXipOaJyXA8=",
-        "path": "/home/sootpaws/Projects/3DS_Homebrew/Packages",
-        "type": "path"
+        "lastModified": 1784272300,
+        "narHash": "sha256-NyEKeo0MZhSLd5nt6vhwYu8FVsMLYcn00SPBu9kt6Kk=",
+        "owner": "Sootpaws",
+        "repo": "3ds-toolchain",
+        "rev": "1d01ae64dc2f716c45bcbf13b7e2c0a462fbb2ba",
+        "type": "github"
       },
       "original": {
-        "path": "/home/sootpaws/Projects/3DS_Homebrew/Packages",
-        "type": "path"
+        "owner": "Sootpaws",
+        "repo": "3ds-toolchain",
+        "type": "github"
       }
     }
   },

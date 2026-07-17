@@ -4,7 +4,7 @@
     inputs = {
         nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
         toolchain = {
-            url = "/home/sootpaws/Projects/3DS_Homebrew/Packages";
+            url = "github:Sootpaws/3ds-toolchain";
             inputs.nixpkgs.follows = "nixpkgs";
         };
     };
