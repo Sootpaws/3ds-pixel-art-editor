@@ -46,8 +46,8 @@
         devShells = forSystems ({ system, pkgs, toolPkgs, ... }: {
             default = pkgs.mkShell (rec {
                 packages = with toolPkgs; [
-                    _3dslink
                     _3dstools
+                    _3dslink
                 ];
             } // buildEnv toolPkgs);
         });
