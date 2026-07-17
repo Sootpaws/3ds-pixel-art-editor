@@ -53,6 +53,22 @@ bool input() {
     return false;
 }
 
+void draw_pixel(FB_Pixel* fb, u16 fw, u16 fh, u16 fx, u16 fy, u16 ix, u16 iy, u16 sx, u16 sy) {
+    u8 c = image[ix][iy];
+    for (u16 yo = 0; yo < sy; yo++) {
+        u16 y = fy + yo;
+        if (fy >= fh) return;
+        for (u16 xo = 0; xo < sx; xo++) {
+            u16 x = fx + xo;
+            if (fx >= fw) return;
+            FB_Pixel* pixel = &fb[(fh - 1 - y) + x * fh];
+            pixel->r = c;
+            pixel->g = c;
+            pixel->b = c;
+        }
+    }
+}
+
 void render() {
     // Get framebuffer for this frame
     u16 fw;
@@ -62,19 +78,51 @@ void render() {
     for (u16 x = 0; x < fw; x++) {
         for (u16 y = 0; y < fh; y++) {
             FB_Pixel* pixel = &fb[(fh - 1 - y) + x * fh];
-            s16 ix = x - ox;
-            s16 iy = y - oy;
-            u8 c;
-            if (ix >= 0 && iy >= 0 && ix < 256 && iy < 256) {
-                c = image[ix][iy];
-            } else {
-                c = 0;
-            }
-            pixel->r = c;
-            pixel->g = c;
-            pixel->b = c;
+            pixel->r = 0;
+            pixel->g = 0;
+            pixel->b = 0x80;
         }
     }
+
+    u16 zs = zoom >> 4;
+    u16 step_min = zs / 256;
+    u16 adj_up = (zs % 256) * 2;
+    u16 adj_down = 256 * 2;
+    s16 error = (zs % 256) - adj_down;
+    // u16 len_initial = (step_min / 2) + 1;
+    // u16 len_final = len_initial;
+    // if (adj_up == 0 && (step_min & 1) == 0) {
+    //     len_initial--;
+    // }
+    if ((step_min & 1) != 0) {
+        error += 256;
+    }
+    s16 error_x = error;
+    s16 error_y = error;
+    u16 fx = 0;
+    u16 fy = 0;
+    // fx += draw_pixel(fb, fw, fh, fx, fy, 0, fy, len_initial);
+    for (u16 px = 0; px < 255; px++) {
+        u16 length_x = step_min;
+        if ((error_x += adj_up) > 0) {
+            length_x++;
+            error_x -= adj_down;
+        }
+        for (u16 py = 0; py < 255; py++) {
+            u16 length_y = step_min;
+            if ((error_y += adj_up) > 0) {
+                length_y++;
+                error_y -= adj_down;
+            }
+            draw_pixel(fb, fw, fh, fx, fy, px, py, length_x, length_y);
+            fy += length_y;
+        }
+        fx += length_x;
+        fy = 0;
+        error_y = error;
+    }
+    // fx += draw_pixel(fb, fw, fh, fx, fy, 255, fy, len_final);
+
 
     gfxFlushBuffers();
     gfxSwapBuffers();
