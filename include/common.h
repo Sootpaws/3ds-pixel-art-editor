@@ -57,6 +57,21 @@ typedef struct {
 
 FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y);
 
+float get_circle_magnitude(circlePosition circle);
+
+typedef enum {
+    QUADRANT_UP = 0,
+    QUADRANT_DOWN = 1,
+    QUADRANT_LEFT = 2,
+    QUADRANT_RIGHT = 3,
+    QUADRANT_BOUNARY = 4,
+} Quadrant;
+
+/// Get the quadrant of a point
+/// Up is -Y, left is -X
+/// boundary_size is effectively doubled
+Quadrant get_quadrant(s16 x, s16 y, s16 boundary_size);
+
 float pythagoras(float x, float y);
 
 #endif
