@@ -5,12 +5,15 @@
 
 /// State saved as part of the current image
 typedef struct {
-    u8 image[256][256];
+    u8* image;
 } state_save_t;
 extern state_save_t state_save;
 
 /// State lost when the editor is closed
 typedef struct {
+    // This is computed from the image's layer data
+    u16 image_size;
+
     /// Drawing view parameters
     struct {
         float x;

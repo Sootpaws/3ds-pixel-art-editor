@@ -1,4 +1,5 @@
 #include <3ds.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include "composite.h"
 
@@ -28,7 +29,7 @@ bool input() {
     if (use_tool) {
         state_cache.draw_view.zoom -= drag_y;
     } else {
-        float base_move = 256 / get_zoom_factor();
+        float base_move = state_cache.image_size / get_zoom_factor();
         state_cache.draw_view.x += drag_x * base_move;
         state_cache.draw_view.y += drag_y * base_move;
     }
@@ -75,14 +76,23 @@ int main(int argc, char** argv) {
 	consoleInit(GFX_TOP, NULL);
 	printf("\x1b[1;0HMrow!");
 
-	for (u16 x = 0; x < 256; x++) {
-        for (u16 y = 0; y < 256; y++) {
-            state_save.image[x][y] = x ^ y;
+
+    state_cache.image_size = 512;
+
+    state_save.image = malloc(
+        state_cache.image_size *
+        state_cache.image_size *
+        sizeof(u8)
+    );
+	for (u16 x = 0; x < state_cache.image_size; x++) {
+        for (u16 y = 0; y < state_cache.image_size; y++) {
+            state_save.image[x + y * state_cache.image_size] =
+                ((x ^ y) & 0x01) * 255;
         }
     }
 
-    state_cache.draw_view.x = -128;
-    state_cache.draw_view.y = -128;
+    state_cache.draw_view.x = -state_cache.image_size / 2;
+    state_cache.draw_view.y = -state_cache.image_size / 2;
     state_cache.draw_view.zoom = 500;
     state_cache.last_touch.px = 0;
     state_cache.last_touch.py = 0;

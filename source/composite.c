@@ -3,7 +3,7 @@
 void render_image(FB_Pixel* fb, u16 fw, u16 fh) {
     // Based on the algorithm from
     // https://github.com/jagregory/abrash-black-book/blob/master/src/chapter-36.md
-    u16 image_size = 256;
+    u16 image_size = state_cache.image_size;
     u16 step = get_zoom_factor() / image_size;
     u16 remaining = (u16)get_zoom_factor() % image_size;
     u16 adj_up = remaining * 2;
@@ -35,7 +35,7 @@ void render_image(FB_Pixel* fb, u16 fw, u16 fh) {
                 }
                 // Draw pixel
                 if (fy + length_y >= 0 && fy < fh) {
-                    u8 c = state_save.image[ix][iy];
+                    u8 c = state_save.image[ix + iy * image_size];
                     for (u16 py = 0; py < length_y; py++) {
                         u16 y = fy + py;
                         if (y >= fh) continue;
