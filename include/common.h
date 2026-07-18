@@ -3,22 +3,6 @@
 
 #include <3ds.h>
 
-/// A pixel of a BGR8 framebuffer
-typedef struct {
-    u8 b;
-    u8 g;
-    u8 r;
-} FramebufferPixel;
-
-/// Framebuffer data
-typedef struct {
-    u16 width;
-    u16 height;
-    FramebufferPixel* buffer;
-} Framebuffer;
-
-FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y);
-
 /// State saved as part of the current image
 typedef struct {
     u8* image;
@@ -39,16 +23,40 @@ typedef struct {
         u32 zoom;
     } draw_view;
 
-    touchPosition last_touch;
+    /// Input tracking data
+    struct {
+        touchPosition last_touch;
+        // This includes additions from the X/Y/A/B buttons
+        circlePosition last_circle;
+    } input;
 } StateCache;
 extern StateCache state_cache;
 
 /// State saved as part of the user settings
 typedef struct {
     float zoom_sensitivity;
+    float circle_dead_zone;
 } StateSettings;
 extern StateSettings state_settings;
 
 float get_zoom_factor();
+
+/// A pixel of a BGR8 framebuffer
+typedef struct {
+    u8 b;
+    u8 g;
+    u8 r;
+} FramebufferPixel;
+
+/// Framebuffer data
+typedef struct {
+    u16 width;
+    u16 height;
+    FramebufferPixel* buffer;
+} Framebuffer;
+
+FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y);
+
+float pythagoras(float x, float y);
 
 #endif
