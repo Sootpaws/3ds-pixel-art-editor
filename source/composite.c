@@ -1,6 +1,6 @@
 #include "composite.h"
 
-void render_image(FB_Pixel* fb, u16 fw, u16 fh) {
+void render_image(Framebuffer fb) {
     // Based on the algorithm from
     // https://github.com/jagregory/abrash-black-book/blob/master/src/chapter-36.md
     u16 image_size = state_cache.image_size;
@@ -14,7 +14,8 @@ void render_image(FB_Pixel* fb, u16 fw, u16 fh) {
     }
     // X loop
     s16 error_x = error;
-    s16 fx = state_cache.draw_view.x * get_zoom_factor() / image_size + fw / 2;
+    s16 fx = state_cache.draw_view.x * get_zoom_factor() / image_size +
+        fb.width / 2;
     for (u16 ix = 0; ix < image_size; ix++) {
         // X stepping
         u16 length_x = step;
@@ -23,9 +24,10 @@ void render_image(FB_Pixel* fb, u16 fw, u16 fh) {
             error_x -= adj_down;
         }
         // Y loop
-        if (fx + length_x >= 0 && fx < fw) {
+        if (fx + length_x >= 0 && fx < fb.width) {
             s16 error_y = error;
-            s16 fy = state_cache.draw_view.y * get_zoom_factor() / image_size + fh / 2;
+            s16 fy = state_cache.draw_view.y * get_zoom_factor() / image_size +
+                fb.height / 2;
             for (u16 iy = 0; iy < image_size; iy++) {
                 // Y stepping
                 u16 length_y = step;
@@ -34,15 +36,15 @@ void render_image(FB_Pixel* fb, u16 fw, u16 fh) {
                     error_y -= adj_down;
                 }
                 // Draw pixel
-                if (fy + length_y >= 0 && fy < fh) {
+                if (fy + length_y >= 0 && fy < fb.height) {
                     u8 c = state_save.image[ix + iy * image_size];
                     for (u16 py = 0; py < length_y; py++) {
                         u16 y = fy + py;
-                        if (y >= fh) continue;
+                        if (y >= fb.height) continue;
                         for (u16 px = 0; px < length_x; px++) {
                             u16 x = fx + px;
-                            if (x >= fw) continue;
-                            FB_Pixel* pixel = &fb[(fh - 1 - y) + x * fh];
+                            if (x >= fb.width) continue;
+                            FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
                             pixel->r = c;
                             pixel->g = c;
                             pixel->b = c;

@@ -34,38 +34,30 @@ bool input() {
         state_cache.draw_view.y += drag_y * base_move;
     }
 
-    printf(
-        "\x1b[2;0HImage offset: %f , %f    ",
-        state_cache.draw_view.x,
-        state_cache.draw_view.y
-    );
-    printf(
-        "\x1b[3;0HZoom: %f (%lu)        ",
-        get_zoom_factor(),
-        state_cache.draw_view.zoom
-    );
-
     return false;
 }
 
 void render() {
     // Get framebuffer for this frame
-    u16 fw;
-    u16 fh;
-    FB_Pixel* fb = (FB_Pixel*)gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, &fh, &fw);
+    Framebuffer fb;
+    fb.buffer = (FramebufferPixel*)gfxGetFramebuffer(
+        GFX_BOTTOM, GFX_LEFT,
+        &fb.height, &fb.width
+    );
 
     // Clear screen
-    for (u16 x = 0; x < fw; x++) {
-        for (u16 y = 0; y < fh; y++) {
-            FB_Pixel* pixel = &fb[(fh - 1 - y) + x * fh];
+    for (u16 x = 0; x < fb.width; x++) {
+        for (u16 y = 0; y < fb.width; y++) {
+            FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
             pixel->r = 0;
             pixel->g = 0;
             pixel->b = 0;
         }
     }
 
-    render_image(fb, fw, fh);
+    render_image(fb);
 
+    // Display
     gfxFlushBuffers();
     gfxSwapBuffers();
 }
@@ -76,8 +68,7 @@ int main(int argc, char** argv) {
 	consoleInit(GFX_TOP, NULL);
 	printf("\x1b[1;0HMrow!");
 
-
-    state_cache.image_size = 512;
+    state_cache.image_size = 256;
 
     state_save.image = malloc(
         state_cache.image_size *
@@ -87,7 +78,7 @@ int main(int argc, char** argv) {
 	for (u16 x = 0; x < state_cache.image_size; x++) {
         for (u16 y = 0; y < state_cache.image_size; y++) {
             state_save.image[x + y * state_cache.image_size] =
-                ((x ^ y) & 0x01) * 255;
+                x ^ y;
         }
     }
 

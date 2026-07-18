@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-void render_image(FB_Pixel* fb, u16 fw, u16 fh);
+void render_image(Framebuffer fb);
 
 #endif
