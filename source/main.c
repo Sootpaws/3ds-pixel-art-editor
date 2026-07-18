@@ -39,19 +39,51 @@ bool input() {
     if (keys & KEY_B) current_circle.dy -= button_delta;
     if (keys & KEY_Y) current_circle.dx -= button_delta;
     if (keys & KEY_A) current_circle.dx += button_delta;
-    state_cache.input.last_circle = current_circle;
     float circle_magnitude = get_circle_magnitude(current_circle);
     if (fabs(circle_magnitude) < 0.1) {
         // Inside dead zone
         current_circle.dx = 0;
         current_circle.dy = 0;
     }
-    printf(
-        "\x1b[2;0HCircle: %f : %hi , %hi    ",
-        circle_magnitude,
-        current_circle.dx,
-        current_circle.dy
-    );
+    float last_circle_magnitude = get_circle_magnitude(last_circle);
+    state_cache.input.last_circle = current_circle;
+
+    // Tool menu
+    if (circle_magnitude > 0.1) {
+        if (state_cache.current_menu == MENU_NONE)
+            state_cache.current_menu = MENU_TOOLS;
+    } else {
+        // Check for end of menu input
+        if (last_circle_magnitude > 0.1) {
+            Quadrant input_quadrant = get_quadrant(
+                last_circle.dx,
+                -last_circle.dy,
+                -1 // Slightly overlapping quadrants, no boundary gaps
+            );
+            switch (input_quadrant) {
+                case QUADRANT_UP:
+                    state_cache.current_tool = TOOL_ZOOM;
+                    break;
+                case QUADRANT_RIGHT:
+                    state_cache.current_tool = TOOL_DRAW;
+                    break;
+                case QUADRANT_DOWN:
+                    state_cache.current_tool = TOOL_U1;
+                    break;
+                case QUADRANT_LEFT:
+                    state_cache.current_tool = TOOL_U2;
+                    break;
+                case QUADRANT_BOUNDARY:
+                    // Should be impossible
+                    break;
+            }
+            state_cache.current_menu = MENU_NONE;
+        }
+    }
+
+
+
+    printf("\x1b[2;0HTool: %hhu ", state_cache.current_tool);
 
     if (use_tool) {
         state_cache.draw_view.zoom -= drag_y;
@@ -82,7 +114,7 @@ void render() {
         }
     }
 
-    // render_image(fb);
+    render_image(fb);
     render_tool_menu(fb);
 
     // Display
@@ -110,6 +142,8 @@ int main(int argc, char** argv) {
         }
     }
 
+    state_cache.current_tool = TOOL_ZOOM;
+    state_cache.current_menu = MENU_NONE;
     state_cache.draw_view.x = -state_cache.image_size / 2;
     state_cache.draw_view.y = -state_cache.image_size / 2;
     state_cache.draw_view.zoom = 500;

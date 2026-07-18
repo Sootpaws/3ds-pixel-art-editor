@@ -22,11 +22,11 @@ FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y);
 float get_circle_magnitude(circlePosition circle);
 
 typedef enum {
-    QUADRANT_UP = 0,
-    QUADRANT_DOWN = 1,
-    QUADRANT_LEFT = 2,
-    QUADRANT_RIGHT = 3,
-    QUADRANT_BOUNARY = 4,
+    QUADRANT_UP,
+    QUADRANT_DOWN,
+    QUADRANT_LEFT,
+    QUADRANT_RIGHT,
+    QUADRANT_BOUNDARY,
 } Quadrant;
 
 /// Get the quadrant of a point

@@ -2,6 +2,14 @@
 #define _H_STATE
 
 #include <3ds.h>
+#include "ui.h"
+
+typedef enum {
+    TOOL_ZOOM,
+    TOOL_DRAW,
+    TOOL_U1,
+    TOOL_U2,
+} Tool;
 
 /// State saved as part of the current image
 typedef struct {
@@ -13,6 +21,9 @@ extern StateSave state_save;
 typedef struct {
     // This is computed from the image's layer data
     u16 image_size;
+
+    Tool current_tool;
+    Menu current_menu;
 
     /// Drawing view parameters
     struct {

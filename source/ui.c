@@ -3,6 +3,8 @@
 #include "ui.h"
 
 void render_tool_menu(Framebuffer fb) {
+    if (state_cache.current_menu == MENU_NONE) return;
+
     // Menu parameters
     u16 outer_radius = 100;
     u16 inner_radius = 40;
@@ -41,7 +43,7 @@ void render_tool_menu(Framebuffer fb) {
             if (pixel_quadrant == circle_quadrant)
                 distance -= select_mod * select_scale;
             if (distance <= outer_radius && distance > inner_radius) {
-                if (pixel_quadrant != QUADRANT_BOUNARY) {
+                if (pixel_quadrant != QUADRANT_BOUNDARY) {
                     *pixel = color_main;
                 } else {
                     *pixel = color_border;

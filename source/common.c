@@ -31,7 +31,7 @@ Quadrant get_quadrant(s16 x, s16 y, s16 boundary_size) {
     } else if (up_left && down_left) {
         return QUADRANT_LEFT;
     } else {
-        return QUADRANT_BOUNARY;
+        return QUADRANT_BOUNDARY;
     }
 }
 
