@@ -1,4 +1,5 @@
 #include <math.h>
+#include "state.h"
 #include "ui.h"
 
 void render_tool_menu(Framebuffer fb) {

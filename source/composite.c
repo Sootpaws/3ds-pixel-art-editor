@@ -1,4 +1,5 @@
 #include "composite.h"
+#include "state.h"
 
 void render_image(Framebuffer fb) {
     // Based on the algorithm from
