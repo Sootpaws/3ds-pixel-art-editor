@@ -1,0 +1,57 @@
+#include "composite.h"
+
+void render_image(FB_Pixel* fb, u16 fw, u16 fh) {
+    // Based on the algorithm from
+    // https://github.com/jagregory/abrash-black-book/blob/master/src/chapter-36.md
+    u16 image_size = 256;
+    u16 step = get_zoom_factor() / image_size;
+    u16 remaining = (u16)get_zoom_factor() % image_size;
+    u16 adj_up = remaining * 2;
+    u16 adj_down = image_size * 2;
+    s16 error = remaining - adj_down;
+    if ((step & 1) != 0) {
+        error += image_size;
+    }
+    // X loop
+    s16 error_x = error;
+    s16 fx = state_cache.draw_view.x * get_zoom_factor() / image_size + fw / 2;
+    for (u16 ix = 0; ix < image_size; ix++) {
+        // X stepping
+        u16 length_x = step;
+        if ((error_x += adj_up) > 0) {
+            length_x++;
+            error_x -= adj_down;
+        }
+        // Y loop
+        if (fx + length_x >= 0 && fx < fw) {
+            s16 error_y = error;
+            s16 fy = state_cache.draw_view.y * get_zoom_factor() / image_size + fh / 2;
+            for (u16 iy = 0; iy < image_size; iy++) {
+                // Y stepping
+                u16 length_y = step;
+                if ((error_y += adj_up) > 0) {
+                    length_y++;
+                    error_y -= adj_down;
+                }
+                // Draw pixel
+                if (fy + length_y >= 0 && fy < fh) {
+                    u8 c = state_save.image[ix][iy];
+                    for (u16 py = 0; py < length_y; py++) {
+                        u16 y = fy + py;
+                        if (y >= fh) continue;
+                        for (u16 px = 0; px < length_x; px++) {
+                            u16 x = fx + px;
+                            if (x >= fw) continue;
+                            FB_Pixel* pixel = &fb[(fh - 1 - y) + x * fh];
+                            pixel->r = c;
+                            pixel->g = c;
+                            pixel->b = c;
+                        }
+                    }
+                }
+                fy += length_y;
+            }
+        }
+        fx += length_x;
+    }
+}
