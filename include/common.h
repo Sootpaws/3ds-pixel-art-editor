@@ -22,6 +22,9 @@ typedef struct {
 
 FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y);
 
+s16 screen_to_image_x(u16 screen_x);
+s16 screen_to_image_y(u16 screen_y);
+
 float get_circle_magnitude(circlePosition circle);
 
 typedef enum {

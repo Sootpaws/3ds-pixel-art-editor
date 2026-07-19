@@ -6,6 +6,18 @@ FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
     return &self.buffer[(SCREEN_HEIGHT - 1 - y) + x * SCREEN_HEIGHT];
 }
 
+s16 screen_to_image_x(u16 screen_x) {
+    return (screen_x - SCREEN_BOTTOM_WIDTH / 2) *
+        state_cache.image_size / get_zoom_factor() -
+        state_cache.draw_view.x;
+}
+
+s16 screen_to_image_y(u16 screen_y) {
+    return (screen_y - SCREEN_HEIGHT / 2) *
+        state_cache.image_size / get_zoom_factor() -
+        state_cache.draw_view.y;
+}
+
 float get_circle_magnitude(circlePosition circle) {
     float magnitude = pythagoras(
         circle.dx, circle.dy

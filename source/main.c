@@ -19,12 +19,8 @@ bool input() {
     touchPosition last_touch = state_cache.input.last_touch;
     s16 drag_x = 0;
     s16 drag_y = 0;
-    if (
-        last_touch.px != 0 &&
-        last_touch.py != 0 &&
-        current_touch.px != 0 &&
-        current_touch.py != 0
-    ) {
+    bool touch_active = current_touch.px != 0 && current_touch.py != 0;
+    if (touch_active && last_touch.px != 0 && last_touch.py != 0) {
         drag_x = current_touch.px - last_touch.px;
         drag_y = current_touch.py - last_touch.py;
     }
@@ -81,12 +77,25 @@ bool input() {
         }
     }
 
-
-
-    printf("\x1b[2;0HTool: %hhu ", state_cache.current_tool);
-
     if (use_tool) {
-        state_cache.draw_view.zoom -= drag_y;
+        switch (state_cache.current_tool) {
+            case TOOL_ZOOM:
+                state_cache.draw_view.zoom -= drag_y;
+                break;
+            case TOOL_DRAW:
+                s16 x = screen_to_image_x(current_touch.px);
+                s16 y = screen_to_image_y(current_touch.py);
+                if (
+                    touch_active && x >= 0 && y >= 0 &&
+                    x < state_cache.image_size &&
+                    y < state_cache.image_size
+                ) {
+                    state_save.image[x + y * state_cache.image_size] = 255;
+                }
+                break;
+            default:
+                break;
+        }
     } else {
         float base_move = state_cache.image_size / get_zoom_factor();
         state_cache.draw_view.x += drag_x * base_move;
@@ -108,9 +117,6 @@ void render() {
         GFX_BOTTOM, GFX_LEFT,
         NULL, &lower_fb.width
     );
-
-    printf("\x1b[3;0HFBu: %hu x %hu", upper_fb.width, SCREEN_HEIGHT);
-    printf("\x1b[4;0HFBl: %hu x %hu", lower_fb.width, SCREEN_HEIGHT);
 
     // Clear screen
     for (u16 x = 0; x < lower_fb.width; x++) {
