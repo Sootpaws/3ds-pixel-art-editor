@@ -97,25 +97,33 @@ bool input() {
 }
 
 void render() {
-    // Get framebuffer for this frame
-    Framebuffer fb;
-    fb.buffer = (FramebufferPixel*)gfxGetFramebuffer(
+    // Get framebuffers for this frame
+    Framebuffer upper_fb;
+    upper_fb.buffer = (FramebufferPixel*)gfxGetFramebuffer(
+        GFX_TOP, GFX_LEFT,
+        NULL, &upper_fb.width
+    );
+    Framebuffer lower_fb;
+    lower_fb.buffer = (FramebufferPixel*)gfxGetFramebuffer(
         GFX_BOTTOM, GFX_LEFT,
-        &fb.height, &fb.width
+        NULL, &lower_fb.width
     );
 
+    printf("\x1b[3;0HFBu: %hu x %hu", upper_fb.width, SCREEN_HEIGHT);
+    printf("\x1b[4;0HFBl: %hu x %hu", lower_fb.width, SCREEN_HEIGHT);
+
     // Clear screen
-    for (u16 x = 0; x < fb.width; x++) {
-        for (u16 y = 0; y < fb.width; y++) {
-            FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
+    for (u16 x = 0; x < lower_fb.width; x++) {
+        for (u16 y = 0; y < lower_fb.width; y++) {
+            FramebufferPixel* pixel = Framebuffer_get_pixel(lower_fb, x, y);
             pixel->r = 0;
             pixel->g = 0;
             pixel->b = 0;
         }
     }
 
-    render_image(fb);
-    render_tool_menu(fb);
+    render_image(lower_fb);
+    render_tool_menu(lower_fb);
 
     // Display
     gfxFlushBuffers();

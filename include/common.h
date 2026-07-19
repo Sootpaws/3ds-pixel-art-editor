@@ -3,6 +3,10 @@
 
 #include <3ds.h>
 
+#define SCREEN_TOP_WIDTH 400
+#define SCREEN_BOTTOM_WIDTH 320
+#define SCREEN_HEIGHT 240
+
 /// A pixel of a BGR8 framebuffer
 typedef struct {
     u8 b;
@@ -13,7 +17,6 @@ typedef struct {
 /// Framebuffer data
 typedef struct {
     u16 width;
-    u16 height;
     FramebufferPixel* buffer;
 } Framebuffer;
 

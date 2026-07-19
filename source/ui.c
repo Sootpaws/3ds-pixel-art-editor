@@ -13,7 +13,7 @@ void render_tool_menu(Framebuffer fb) {
     FramebufferPixel color_main = { .r = 0x80, .g = 0x80, .b = 0x80 };
     FramebufferPixel color_border = { .r = 0x40, .g = 0x40, .b = 0x40 };
     u16 center_x = fb.width / 2;
-    u16 center_y = fb.height / 2;
+    u16 center_y = SCREEN_HEIGHT / 2;
 
     // Animation values
     float circle_magnitude = get_circle_magnitude(state_cache.input.last_circle);

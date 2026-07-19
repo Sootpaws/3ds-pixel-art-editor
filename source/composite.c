@@ -28,7 +28,7 @@ void render_image(Framebuffer fb) {
         if (fx + length_x >= 0 && fx < fb.width) {
             s16 error_y = error;
             s16 fy = state_cache.draw_view.y * get_zoom_factor() / image_size +
-                fb.height / 2;
+                SCREEN_HEIGHT / 2;
             for (u16 iy = 0; iy < image_size; iy++) {
                 // Y stepping
                 u16 length_y = step;
@@ -37,11 +37,11 @@ void render_image(Framebuffer fb) {
                     error_y -= adj_down;
                 }
                 // Draw pixel
-                if (fy + length_y >= 0 && fy < fb.height) {
+                if (fy + length_y >= 0 && fy < SCREEN_HEIGHT) {
                     u8 c = state_save.image[ix + iy * image_size];
                     for (u16 py = 0; py < length_y; py++) {
                         u16 y = fy + py;
-                        if (y >= fb.height) continue;
+                        if (y >= SCREEN_HEIGHT) continue;
                         for (u16 px = 0; px < length_x; px++) {
                             u16 x = fx + px;
                             if (x >= fb.width) continue;
