@@ -39,12 +39,12 @@ void render_image(Framebuffer fb) {
                 // Draw pixel
                 if (fy + length_y >= 0 && fy < SCREEN_HEIGHT) {
                     u8 c = state_save.image[ix + iy * image_size];
-                    for (u16 py = 0; py < length_y; py++) {
-                        u16 y = fy + py;
-                        if (y >= SCREEN_HEIGHT) continue;
-                        for (u16 px = 0; px < length_x; px++) {
-                            u16 x = fx + px;
-                            if (x >= fb.width) continue;
+                    for (u16 px = 0; px < length_x; px++) {
+                        u16 x = fx + px;
+                        if (x >= fb.width) continue;
+                        for (u16 py = 0; py < length_y; py++) {
+                            u16 y = fy + py;
+                            if (y >= SCREEN_HEIGHT) continue;
                             FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
                             pixel->r = c;
                             pixel->g = c;
