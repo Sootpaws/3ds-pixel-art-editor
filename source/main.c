@@ -120,7 +120,7 @@ void render() {
 
     // Clear screen
     for (u16 x = 0; x < lower_fb.width; x++) {
-        for (u16 y = 0; y < lower_fb.width; y++) {
+        for (u16 y = 0; y < SCREEN_HEIGHT; y++) {
             FramebufferPixel* pixel = Framebuffer_get_pixel(lower_fb, x, y);
             pixel->r = 0;
             pixel->g = 0;
