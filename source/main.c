@@ -6,6 +6,58 @@
 #include "composite.h"
 #include "ui.h"
 
+// Main:
+//     ???
+//     Draw
+//     Colors
+//     Select
+// ???:
+//     Zoom
+//     Redo
+//     ???
+//     Undo
+// Draw:
+//     Bucket
+//     Pencil
+//     Eraser
+//     Line
+// Colors:
+//     Eyedropper
+//     ???
+//     ???
+//     ???
+// Select:
+//     ???
+//     ???
+//     ???
+//     ???
+
+void draw_line(u16 start_x, u16 start_y, u16 end_x, u16 end_y) {
+    u16 dx = end_x - start_x;
+    u16 dy = end_y - start_y;
+    u16 step = dx / dy;
+    u16 remaining = dx % dy;
+    u16 adj_up = remaining * 2;
+    u16 adj_down = dx * 2;
+    s16 error = remaining - adj_down;
+    if ((step & 1) != 0) {
+        error += dy;
+    }
+    u16 x = start_x;
+    for (u16 y = start_y; y <= end_y; y++) {
+        u16 length = step;
+        if ((error += adj_up) > 0) {
+            length++;
+            error -= adj_down;
+        }
+        for (u16 i = 0; i < length; i++) {
+            state_save.image[x + y * state_cache.image_size] = 255;
+            x++;
+        }
+    }
+	printf("\x1b[1;0HEnd x: %hu        ", x);
+}
+
 bool input() {
     hidScanInput();
     u32 keys = hidKeysHeld();
@@ -20,7 +72,8 @@ bool input() {
     s16 drag_x = 0;
     s16 drag_y = 0;
     bool touch_active = current_touch.px != 0 && current_touch.py != 0;
-    if (touch_active && last_touch.px != 0 && last_touch.py != 0) {
+    bool last_touch_active = last_touch.px != 0 && last_touch.py != 0;
+    if (touch_active && last_touch_active) {
         drag_x = current_touch.px - last_touch.px;
         drag_y = current_touch.py - last_touch.py;
     }
@@ -83,16 +136,29 @@ bool input() {
                 state_cache.draw_view.zoom -= drag_y;
                 break;
             case TOOL_DRAW:
-                s16 x = screen_to_image_x(current_touch.px);
-                s16 y = screen_to_image_y(current_touch.py);
-                if (
-                    touch_active && x >= 0 && y >= 0 &&
-                    x < state_cache.image_size &&
-                    y < state_cache.image_size
-                ) {
-                    state_save.image[x + y * state_cache.image_size] = 255;
+                s16 start_x = screen_to_image_x(last_touch.px - drag_x);
+                s16 start_y = screen_to_image_y(last_touch.py - drag_y);
+                s16 end_x = screen_to_image_x(current_touch.px);
+                s16 end_y = screen_to_image_y(current_touch.py);
+                bool start_active = in_bounds(start_x, start_y,
+                    state_cache.image_size,
+                    state_cache.image_size
+                ) && last_touch_active;
+                bool end_active = in_bounds(end_x, end_y,
+                    state_cache.image_size,
+                    state_cache.image_size
+                ) && touch_active;
+                if (end_active) {
+                    if (start_active) {
+                        // draw_line(start_x, start_y, end_x, end_y);
+                    } else {
+                        // Start action
+                        // draw_line(start_x, start_y, start_x, start_y);
+                        draw_line(0, 0, 32, 64);
+                    }
+                } else if (start_active) {
+                    // End action
                 }
-                break;
             default:
                 break;
         }

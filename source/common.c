@@ -29,6 +29,10 @@ float get_circle_magnitude(circlePosition circle) {
     }
 }
 
+bool in_bounds(s16 x, s16 y, u16 width, u16 height) {
+    return x >= 0 && y >= 0 && x < width && y < height;
+}
+
 Quadrant get_quadrant(s16 x, s16 y, s16 boundary_size) {
     bool up_right = x - y > boundary_size;
     bool down_left = x - y < -boundary_size;

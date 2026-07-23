@@ -27,6 +27,8 @@ s16 screen_to_image_y(u16 screen_y);
 
 float get_circle_magnitude(circlePosition circle);
 
+bool in_bounds(s16 x, s16 y, u16 width, u16 height);
+
 typedef enum {
     QUADRANT_UP,
     QUADRANT_DOWN,
