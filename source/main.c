@@ -33,29 +33,76 @@
 //     ???
 
 void draw_line(u16 start_x, u16 start_y, u16 end_x, u16 end_y) {
+    u16 t;
+    // Swap start and end so that line always goes up in Y
+    if (start_y > end_y) {
+        t = start_x;
+        start_x = end_x;
+        end_x = t;
+        t = start_y;
+        start_y = end_y;
+        end_y = t;
+    }
+    // Handling for lines going down in X
+    u16 line_x = start_x;
+    s8 x_advance = 1;
+    if (start_x > end_x) {
+        x_advance = -1;
+        t = start_x;
+        start_x = end_x;
+        end_x = t;
+    }
+    // Setup calculations
     u16 dx = end_x - start_x;
     u16 dy = end_y - start_y;
+    bool y_major = false;
+    s8 y_advance = 1;
+    if (dy > dx) {
+        // Swap X and Y if Y-major
+        y_major = true;
+        t = dx;
+        dx = dy;
+        dy = t;
+        line_x = start_y;
+        start_y = start_x;
+        t = end_y;
+        end_y = end_x;
+        end_x = t;
+        t = x_advance;
+        x_advance = y_advance;
+        y_advance = t;
+        if (y_advance < 0) {
+            t = start_y;
+            start_y = end_y;
+            end_y = t;
+        }
+    }
     u16 step = dx / dy;
     u16 remaining = dx % dy;
     u16 adj_up = remaining * 2;
-    u16 adj_down = dx * 2;
+    u16 adj_down = dy * 2;
     s16 error = remaining - adj_down;
     if ((step & 1) != 0) {
         error += dy;
     }
-    u16 x = start_x;
-    for (u16 y = start_y; y <= end_y; y++) {
+    // Drawing
+    for (u16 line_y = start_y; line_y != end_y; line_y += y_advance) {
         u16 length = step;
         if ((error += adj_up) > 0) {
             length++;
             error -= adj_down;
         }
         for (u16 i = 0; i < length; i++) {
+            u16 x = line_x;
+            u16 y = line_y;
+            if (y_major) {
+                x = line_y;
+                y = line_x;
+            }
             state_save.image[x + y * state_cache.image_size] = 255;
-            x++;
+            line_x += x_advance;
         }
     }
-	printf("\x1b[1;0HEnd x: %hu        ", x);
 }
 
 bool input() {
@@ -150,11 +197,10 @@ bool input() {
                 ) && touch_active;
                 if (end_active) {
                     if (start_active) {
-                        // draw_line(start_x, start_y, end_x, end_y);
+                        draw_line(start_x, start_y, end_x, end_y);
                     } else {
                         // Start action
-                        // draw_line(start_x, start_y, start_x, start_y);
-                        draw_line(0, 0, 32, 64);
+                        draw_line(start_x, start_y, start_x, start_y);
                     }
                 } else if (start_active) {
                     // End action
