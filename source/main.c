@@ -33,74 +33,29 @@
 //     ???
 
 void draw_line(u16 start_x, u16 start_y, u16 end_x, u16 end_y) {
-    u16 t;
-    // Swap start and end so that line always goes up in Y
-    if (start_y > end_y) {
-        t = start_x;
-        start_x = end_x;
-        end_x = t;
-        t = start_y;
-        start_y = end_y;
-        end_y = t;
-    }
-    // Handling for lines going down in X
-    u16 line_x = start_x;
-    s8 x_advance = 1;
-    if (start_x > end_x) {
-        x_advance = -1;
-        t = start_x;
-        start_x = end_x;
-        end_x = t;
-    }
-    // Setup calculations
-    u16 dx = end_x - start_x;
-    u16 dy = end_y - start_y;
-    bool y_major = false;
-    s8 y_advance = 1;
-    if (dy > dx) {
-        // Swap X and Y if Y-major
-        y_major = true;
-        t = dx;
-        dx = dy;
-        dy = t;
-        line_x = start_y;
-        start_y = start_x;
-        t = end_y;
-        end_y = end_x;
-        end_x = t;
-        t = x_advance;
-        x_advance = y_advance;
-        y_advance = t;
-        if (y_advance < 0) {
-            t = start_y;
-            start_y = end_y;
-            end_y = t;
+    s8 x_advance = start_x < end_x ? 1 : -1;
+    s8 y_advance = start_y < end_y ? 1 : -1;
+    s16 dx = abs(end_x - start_x);
+    s16 dy = -abs(end_y - start_y);
+    s16 error = dx + dy;
+    u16 x = start_x;
+    u16 y = start_y;
+    bool extra_x = false;
+    while (true) {
+        state_save.image[x + y * state_cache.image_size] = 255;
+        if (error * 2 >= dy || extra_x) {
+            if (x == end_x) break;
+            error = error + dy;
+            x += x_advance;
         }
-    }
-    u16 step = dx / dy;
-    u16 remaining = dx % dy;
-    u16 adj_up = remaining * 2;
-    u16 adj_down = dy * 2;
-    s16 error = remaining - adj_down;
-    if ((step & 1) != 0) {
-        error += dy;
-    }
-    // Drawing
-    for (u16 line_y = start_y; line_y != end_y; line_y += y_advance) {
-        u16 length = step;
-        if ((error += adj_up) > 0) {
-            length++;
-            error -= adj_down;
-        }
-        for (u16 i = 0; i < length; i++) {
-            u16 x = line_x;
-            u16 y = line_y;
-            if (y_major) {
-                x = line_y;
-                y = line_x;
+        if (error * 2 <= dx) {
+            if (y == end_y) {
+                if (x - x_advance == end_x) break;
+                y -= y_advance;
+                extra_x = true;
             }
-            state_save.image[x + y * state_cache.image_size] = 255;
-            line_x += x_advance;
+            error = error + dx;
+            y += y_advance;
         }
     }
 }
