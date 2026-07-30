@@ -7,7 +7,7 @@
 typedef enum {
     TOOL_ZOOM,
     TOOL_DRAW,
-    TOOL_U1,
+    TOOL_LINE,
     TOOL_U2,
 } Tool;
 
@@ -37,6 +37,8 @@ typedef struct {
     /// Input tracking data
     struct {
         touchPosition last_touch;
+        touchPosition drag_start;
+
         // This includes additions from the X/Y/A/B buttons
         circlePosition last_circle;
     } input;

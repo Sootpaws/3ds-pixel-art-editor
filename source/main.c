@@ -27,10 +27,10 @@
 //     ???
 //     ???
 // Select:
-//     ???
-//     ???
-//     ???
-//     ???
+//     Rectangle +/-
+//     Color +/-
+//     None / Invert
+//     Lasso +/-
 
 void draw_line(u16 start_x, u16 start_y, u16 end_x, u16 end_y) {
     s8 x_advance = start_x < end_x ? 1 : -1;
@@ -75,7 +75,9 @@ bool input() {
     s16 drag_y = 0;
     bool touch_active = current_touch.px != 0 && current_touch.py != 0;
     bool last_touch_active = last_touch.px != 0 && last_touch.py != 0;
-    if (touch_active && last_touch_active) {
+    if (touch_active && !last_touch_active) {
+        state_cache.input.drag_start = current_touch;
+    } else if (touch_active && last_touch_active) {
         drag_x = current_touch.px - last_touch.px;
         drag_y = current_touch.py - last_touch.py;
     }
@@ -119,7 +121,7 @@ bool input() {
                     state_cache.current_tool = TOOL_DRAW;
                     break;
                 case QUADRANT_DOWN:
-                    state_cache.current_tool = TOOL_U1;
+                    state_cache.current_tool = TOOL_LINE;
                     break;
                 case QUADRANT_LEFT:
                     state_cache.current_tool = TOOL_U2;
@@ -160,6 +162,18 @@ bool input() {
                 } else if (start_active) {
                     // End action
                 }
+                break;
+            case TOOL_LINE:
+                if (!touch_active && last_touch_active) {
+                    s16 start_x = screen_to_image_x(state_cache.input.drag_start.px);
+                    s16 start_y = screen_to_image_y(state_cache.input.drag_start.py);
+                    s16 end_x = screen_to_image_x(last_touch.px);
+                    s16 end_y = screen_to_image_y(last_touch.py);
+                    // Start action
+                    draw_line(start_x, start_y, end_x, end_y);
+                    // End action
+                }
+                break;
             default:
                 break;
         }
@@ -230,6 +244,8 @@ int main(int argc, char** argv) {
     state_cache.draw_view.zoom = 500;
     state_cache.input.last_touch.px = 0;
     state_cache.input.last_touch.py = 0;
+    state_cache.input.drag_start.px = 0;
+    state_cache.input.drag_start.py = 0;
     state_cache.input.last_circle.dx = 0;
     state_cache.input.last_circle.dy = 0;
 
