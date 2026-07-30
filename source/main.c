@@ -138,8 +138,8 @@ bool input() {
                 state_cache.draw_view.zoom -= drag_y;
                 break;
             case TOOL_DRAW:
-                s16 start_x = screen_to_image_x(last_touch.px - drag_x);
-                s16 start_y = screen_to_image_y(last_touch.py - drag_y);
+                s16 start_x = screen_to_image_x(last_touch.px);
+                s16 start_y = screen_to_image_y(last_touch.py);
                 s16 end_x = screen_to_image_x(current_touch.px);
                 s16 end_y = screen_to_image_y(current_touch.py);
                 bool start_active = in_bounds(start_x, start_y,
