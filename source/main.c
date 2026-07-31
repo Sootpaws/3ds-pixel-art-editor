@@ -212,6 +212,21 @@ void render() {
     render_image(lower_fb);
     render_tool_menu(lower_fb);
 
+    switch (state_cache.current_tool) {
+        case TOOL_ZOOM:
+	        printf("\x1b[2;0HTool: Zoom");
+	        break;
+	    case TOOL_DRAW:
+	        printf("\x1b[2;0HTool: Draw");
+	        break;
+	    case TOOL_LINE:
+	        printf("\x1b[2;0HTool: Line");
+	        break;
+	    default:
+	        printf("\x1b[2;0HTool:     ");
+	        break;
+	}
+
     // Display
     gfxFlushBuffers();
     gfxSwapBuffers();
