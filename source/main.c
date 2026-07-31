@@ -32,17 +32,18 @@
 //     None / Invert
 //     Lasso +/-
 
-void draw_line(u16 start_x, u16 start_y, u16 end_x, u16 end_y) {
+void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y) {
     s8 x_advance = start_x < end_x ? 1 : -1;
     s8 y_advance = start_y < end_y ? 1 : -1;
     s16 dx = abs(end_x - start_x);
     s16 dy = -abs(end_y - start_y);
     s16 error = dx + dy;
-    u16 x = start_x;
-    u16 y = start_y;
+    s16 x = start_x;
+    s16 y = start_y;
     bool extra_x = false;
     while (true) {
-        state_save.image[x + y * state_cache.image_size] = 255;
+        if (in_bounds(x, y, state_cache.image_size, state_cache.image_size))
+            state_save.image[x + y * state_cache.image_size] = 255;
         if (error * 2 >= dy || extra_x) {
             if (x == end_x) break;
             error = error + dy;
@@ -144,22 +145,12 @@ bool input() {
                 s16 start_y = screen_to_image_y(last_touch.py);
                 s16 end_x = screen_to_image_x(current_touch.px);
                 s16 end_y = screen_to_image_y(current_touch.py);
-                bool start_active = in_bounds(start_x, start_y,
-                    state_cache.image_size,
-                    state_cache.image_size
-                ) && last_touch_active;
-                bool end_active = in_bounds(end_x, end_y,
-                    state_cache.image_size,
-                    state_cache.image_size
-                ) && touch_active;
-                if (end_active) {
-                    if (start_active) {
-                        draw_line(start_x, start_y, end_x, end_y);
-                    } else {
-                        // Start action
-                        draw_line(start_x, start_y, start_x, start_y);
-                    }
-                } else if (start_active) {
+                if (touch_active &&last_touch_active) {
+                    draw_line(start_x, start_y, end_x, end_y);
+                } else if (touch_active && !last_touch_active) {
+                    // Start action
+                    draw_line(start_x, start_y, start_x, start_y);
+                } else if (!touch_active && last_touch_active) {
                     // End action
                 }
                 break;
