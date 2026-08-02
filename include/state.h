@@ -4,12 +4,16 @@
 #include <3ds.h>
 #include "ui.h"
 
+#define UNDO_BUFFER_SIZE 64
+
 typedef enum {
     TOOL_ZOOM,
     TOOL_DRAW,
     TOOL_LINE,
     TOOL_U2,
 } Tool;
+
+typedef struct {} UndoEntry;
 
 /// State saved as part of the current image
 typedef struct {
@@ -24,6 +28,14 @@ typedef struct {
 
     Tool current_tool;
     Menu current_menu;
+
+    /// Undo history
+    struct {
+        UndoEntry buffer[UNDO_BUFFER_SIZE];
+        u8 start;
+        u8 end;
+        u8 current;
+    } undo;
 
     /// Drawing view parameters
     struct {
@@ -53,5 +65,11 @@ typedef struct {
 extern StateSettings state_settings;
 
 float get_zoom_factor();
+
+void undo();
+void redo();
+
+void start_action();
+void end_action();
 
 #endif

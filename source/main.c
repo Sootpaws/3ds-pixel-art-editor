@@ -156,10 +156,10 @@ bool input() {
                 if (touch_active &&last_touch_active) {
                     draw_line(start_x, start_y, end_x, end_y);
                 } else if (touch_active && !last_touch_active) {
-                    // Start action
+                    start_action();
                     draw_line(start_x, start_y, start_x, start_y);
                 } else if (!touch_active && last_touch_active) {
-                    // End action
+                    end_action();
                 }
                 break;
             case TOOL_LINE:
@@ -168,9 +168,9 @@ bool input() {
                     s16 start_y = screen_to_image_y(state_cache.input.drag_start.py);
                     s16 end_x = screen_to_image_x(last_touch.px);
                     s16 end_y = screen_to_image_y(last_touch.py);
-                    // Start action
+                    start_action();
                     draw_line(start_x, start_y, end_x, end_y);
-                    // End action
+                    end_action();
                 }
                 break;
             default:
@@ -253,6 +253,9 @@ int main(int argc, char** argv) {
 
     state_cache.current_tool = TOOL_ZOOM;
     state_cache.current_menu = MENU_NONE;
+    state_cache.undo.start = 0;
+    state_cache.undo.end = 0;
+    state_cache.undo.current = 0;
     state_cache.draw_view.x = -state_cache.image_size / 2;
     state_cache.draw_view.y = -state_cache.image_size / 2;
     state_cache.draw_view.zoom = 500;
