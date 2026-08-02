@@ -13,7 +13,18 @@ typedef enum {
     TOOL_U2,
 } Tool;
 
-typedef struct {} UndoEntry;
+typedef struct PixelChange_ PixelChange;
+
+struct PixelChange_ {
+    u16 x;
+    u16 y;
+    u16 previous_color;
+    PixelChange* next_change;
+};
+
+typedef struct {
+    PixelChange* pixels_changed;
+} UndoEntry;
 
 /// State saved as part of the current image
 typedef struct {
@@ -71,5 +82,10 @@ void redo();
 
 void start_action();
 void end_action();
+
+void set_pixel(u16 x, u16 y);
+
+void UndoEntry_free(UndoEntry entry);
+void PixelChange_free(PixelChange* change);
 
 #endif

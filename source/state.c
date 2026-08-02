@@ -1,5 +1,6 @@
 #include "state.h"
 #include <math.h>
+#include <stdlib.h>
 
 StateSave state_save;
 StateCache state_cache;
@@ -19,6 +20,17 @@ void undo() {
     state_cache.undo.current = (state_cache.undo.current - 1 + UNDO_BUFFER_SIZE)
         % UNDO_BUFFER_SIZE;
     // Revert action at current
+    UndoEntry entry = state_cache.undo.buffer[state_cache.undo.current];
+    for (
+        PixelChange* pixel_change = entry.pixels_changed;
+        pixel_change != NULL;
+        pixel_change = pixel_change->next_change
+    ) {
+        state_save.image[
+            pixel_change->x + pixel_change->y *
+            state_cache.image_size
+        ] = pixel_change->previous_color;
+    }
 }
 
 void redo() {
@@ -27,14 +39,31 @@ void redo() {
         return;
     }
     // Perform action at current
-    //
+    UndoEntry entry = state_cache.undo.buffer[state_cache.undo.current];
+    for (
+        PixelChange* pixel_change = entry.pixels_changed;
+        pixel_change != NULL;
+        pixel_change = pixel_change->next_change
+    ) {
+        state_save.image[
+            pixel_change->x + pixel_change->y *
+            state_cache.image_size
+        ] = 255;
+    }
+    // Advance history
     state_cache.undo.current = NEXT(state_cache.undo.current);
 }
 
 void start_action() {
     // Discard all history past the current point
+    for (u8 i = state_cache.undo.current; i != state_cache.undo.end; i = NEXT(i)) {
+        UndoEntry_free(state_cache.undo.buffer[i]);
+    }
     state_cache.undo.end = state_cache.undo.current;
     // Initialize the new action entry
+    UndoEntry* entry = &state_cache.undo.buffer[state_cache.undo.current];
+    entry->pixels_changed = NULL;
+
 }
 
 void end_action() {
@@ -44,8 +73,37 @@ void end_action() {
     // Ensure the next spot in the undo buffer is not in use, discarding the
     // oldest entry to free up space if needed
     if (NEXT(state_cache.undo.current) == state_cache.undo.start) {
+        UndoEntry_free(state_cache.undo.buffer[state_cache.undo.start]);
         state_cache.undo.start = NEXT(state_cache.undo.start);
     }
 }
 
 #undef NEXT
+
+void set_pixel(u16 x, u16 y) {
+    // Check if the pixel will be changed
+    u16 color = 255;
+    u16 pixel = x + y * state_cache.image_size;
+    u16 previous_color = state_save.image[pixel];
+    if (color == previous_color) return;
+    // Write change data
+    PixelChange* change = malloc(sizeof(PixelChange));
+    change->x = x;
+    change->y = y;
+    change->previous_color = previous_color;
+    UndoEntry* entry = &state_cache.undo.buffer[state_cache.undo.current];
+    change->next_change = entry->pixels_changed;
+    entry->pixels_changed = change;
+    // Actually plot the pixel
+    state_save.image[pixel] = color;
+}
+
+void UndoEntry_free(UndoEntry entry) {
+    PixelChange_free(entry.pixels_changed);
+}
+
+void PixelChange_free(PixelChange* change) {
+    if (change == NULL) return;
+    PixelChange_free(change->next_change);
+    free(change);
+}

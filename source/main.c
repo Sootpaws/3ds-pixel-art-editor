@@ -45,7 +45,7 @@ void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y) {
     bool extra_x = false;
     while (true) {
         if (in_bounds(x, y, state_cache.image_size, state_cache.image_size))
-            state_save.image[x + y * state_cache.image_size] = 255;
+            set_pixel(x, y);
         if (error * 2 >= dy || extra_x) {
             if (x == end_x) break;
             error = error + dy;
@@ -253,6 +253,10 @@ int main(int argc, char** argv) {
 
     state_cache.current_tool = TOOL_ZOOM;
     state_cache.current_menu = MENU_NONE;
+    for (u8 i = 0; i < UNDO_BUFFER_SIZE; i++) {
+        UndoEntry* entry = &state_cache.undo.buffer[i];
+        entry->pixels_changed = NULL;
+    }
     state_cache.undo.start = 0;
     state_cache.undo.end = 0;
     state_cache.undo.current = 0;
