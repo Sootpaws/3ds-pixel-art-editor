@@ -33,6 +33,8 @@
 //     Lasso +/-
 
 void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y) {
+    // Based on the algorithm from
+    // https://zingl.github.io/Bresenham.pdf p13
     s8 x_advance = start_x < end_x ? 1 : -1;
     s8 y_advance = start_y < end_y ? 1 : -1;
     s16 dx = abs(end_x - start_x);
@@ -71,6 +73,12 @@ bool input() {
     // Drag delta
     touchPosition current_touch;
     hidTouchRead(&current_touch);
+    if (state_cache.current_menu != MENU_NONE) {
+        // Ignore all touch inputs while in menus
+        // Prevents weirdness with undo/redo while an action is in progress
+        current_touch.px = 0;
+        current_touch.py = 0;
+    }
     touchPosition last_touch = state_cache.input.last_touch;
     s16 drag_x = 0;
     s16 drag_y = 0;
