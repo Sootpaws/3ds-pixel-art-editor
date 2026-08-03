@@ -4,7 +4,7 @@
 #include "3ds.h"
 
 void input_tools(
-    bool use_tool,
+    bool use_tool, bool last_use_tool,
     touchPosition current_touch, touchPosition last_touch,
     bool touch_active, bool last_touch_active,
     s16 drag_x, s16 drag_y

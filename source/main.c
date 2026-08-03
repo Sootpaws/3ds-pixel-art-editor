@@ -9,28 +9,23 @@
 
 bool input() {
     hidScanInput();
-    u32 keys = hidKeysHeld();
+    bool in_menu = state_cache.current_menu != MENU_NONE;
 
-    bool use_tool = keys & (KEY_L | KEY_R);
+    u32 keys = hidKeysHeld();
     if (keys & KEY_START) return true;
+    bool last_use_tool = state_cache.input.last_use_tool;
+    bool use_tool = (keys & (KEY_L | KEY_R)) && !in_menu;
+    state_cache.input.last_use_tool = use_tool;
 
     // Drag delta
     touchPosition current_touch;
     hidTouchRead(&current_touch);
-    if (state_cache.current_menu != MENU_NONE) {
-        // Ignore all touch inputs while in menus
-        // Prevents weirdness with undo/redo while an action is in progress
-        current_touch.px = 0;
-        current_touch.py = 0;
-    }
     touchPosition last_touch = state_cache.input.last_touch;
     s16 drag_x = 0;
     s16 drag_y = 0;
     bool touch_active = current_touch.px != 0 && current_touch.py != 0;
     bool last_touch_active = last_touch.px != 0 && last_touch.py != 0;
-    if (touch_active && !last_touch_active) {
-        state_cache.input.drag_start = current_touch;
-    } else if (touch_active && last_touch_active) {
+    if (touch_active && last_touch_active) {
         drag_x = current_touch.px - last_touch.px;
         drag_y = current_touch.py - last_touch.py;
     }
@@ -56,7 +51,7 @@ bool input() {
 
     input_menu(circle_magnitude, last_circle, last_circle_magnitude);
     input_tools(
-        use_tool,
+        use_tool, last_use_tool,
         current_touch, last_touch,
         touch_active, last_touch_active,
         drag_x, drag_y
@@ -149,6 +144,7 @@ int main(int argc, char** argv) {
     state_cache.draw_view.x = -state_cache.image_size / 2;
     state_cache.draw_view.y = -state_cache.image_size / 2;
     state_cache.draw_view.zoom = 500;
+    state_cache.input.last_use_tool = false;
     state_cache.input.last_touch.px = 0;
     state_cache.input.last_touch.py = 0;
     state_cache.input.drag_start.px = 0;

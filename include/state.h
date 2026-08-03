@@ -59,6 +59,8 @@ typedef struct {
 
     /// Input tracking data
     struct {
+        bool last_use_tool;
+
         touchPosition last_touch;
         touchPosition drag_start;
 

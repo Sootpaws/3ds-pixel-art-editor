@@ -3,45 +3,53 @@
 #include "state.h"
 
 void input_tools(
-    bool use_tool,
+    bool use_tool, bool last_use_tool,
     touchPosition current_touch, touchPosition last_touch,
     bool touch_active, bool last_touch_active,
     s16 drag_x, s16 drag_y
 ) {
-    if (use_tool) {
-        switch (state_cache.current_tool) {
-            case TOOL_ZOOM:
-                state_cache.draw_view.zoom -= drag_y;
-                break;
-            case TOOL_DRAW:
-                s16 start_x = screen_to_image_x(last_touch.px);
-                s16 start_y = screen_to_image_y(last_touch.py);
-                s16 end_x = screen_to_image_x(current_touch.px);
-                s16 end_y = screen_to_image_y(current_touch.py);
-                if (touch_active && last_touch_active) {
-                    draw_line(start_x, start_y, end_x, end_y);
-                } else if (touch_active && !last_touch_active) {
-                    start_action();
-                    draw_line(end_x, end_y, end_x, end_y);
-                } else if (!touch_active && last_touch_active) {
-                    end_action();
-                }
-                break;
-            case TOOL_LINE:
-                if (!touch_active && last_touch_active) {
-                    s16 start_x = screen_to_image_x(state_cache.input.drag_start.px);
-                    s16 start_y = screen_to_image_y(state_cache.input.drag_start.py);
-                    s16 end_x = screen_to_image_x(last_touch.px);
-                    s16 end_y = screen_to_image_y(last_touch.py);
-                    start_action();
-                    draw_line(start_x, start_y, end_x, end_y);
-                    end_action();
-                }
-                break;
-            default:
-                break;
-        }
-    } else {
+    touch_active &= use_tool;
+    last_touch_active &= last_use_tool;
+    if (touch_active && !last_touch_active) {
+        state_cache.input.drag_start = current_touch;
+    }
+
+    // Tool logic
+    switch (state_cache.current_tool) {
+        case TOOL_ZOOM:
+            if (use_tool) state_cache.draw_view.zoom -= drag_y;
+            break;
+        case TOOL_DRAW:
+            s16 start_x = screen_to_image_x(last_touch.px);
+            s16 start_y = screen_to_image_y(last_touch.py);
+            s16 end_x = screen_to_image_x(current_touch.px);
+            s16 end_y = screen_to_image_y(current_touch.py);
+            if (touch_active && last_touch_active) {
+                draw_line(start_x, start_y, end_x, end_y);
+            } else if (touch_active && !last_touch_active) {
+                start_action();
+                draw_line(end_x, end_y, end_x, end_y);
+            } else if (!touch_active && last_touch_active) {
+                end_action();
+            }
+            break;
+        case TOOL_LINE:
+            if (!touch_active && last_touch_active) {
+                s16 start_x = screen_to_image_x(state_cache.input.drag_start.px);
+                s16 start_y = screen_to_image_y(state_cache.input.drag_start.py);
+                s16 end_x = screen_to_image_x(last_touch.px);
+                s16 end_y = screen_to_image_y(last_touch.py);
+                start_action();
+                draw_line(start_x, start_y, end_x, end_y);
+                end_action();
+            }
+            break;
+        default:
+            break;
+    }
+
+    // View movement
+    if (!use_tool) {
         float base_move = state_cache.image_size / get_zoom_factor();
         state_cache.draw_view.x += drag_x * base_move;
         state_cache.draw_view.y += drag_y * base_move;
