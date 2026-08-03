@@ -18,11 +18,11 @@ void input_tools(
                 s16 start_y = screen_to_image_y(last_touch.py);
                 s16 end_x = screen_to_image_x(current_touch.px);
                 s16 end_y = screen_to_image_y(current_touch.py);
-                if (touch_active &&last_touch_active) {
+                if (touch_active && last_touch_active) {
                     draw_line(start_x, start_y, end_x, end_y);
                 } else if (touch_active && !last_touch_active) {
                     start_action();
-                    draw_line(start_x, start_y, start_x, start_y);
+                    draw_line(end_x, end_y, end_x, end_y);
                 } else if (!touch_active && last_touch_active) {
                     end_action();
                 }
