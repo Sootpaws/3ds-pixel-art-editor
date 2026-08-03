@@ -2,7 +2,7 @@
 #include "state.h"
 #include "ui.h"
 
-void input_tool_menu(
+void input_menu(
     float circle_magnitude,
     circlePosition last_circle,
     float last_circle_magnitude
@@ -111,7 +111,7 @@ void select_menu_draw(Quadrant input_quadrant) {
 //     None / Invert
 //     Lasso +/-
 
-void render_tool_menu(Framebuffer fb) {
+void render_menu(Framebuffer fb) {
     if (state_cache.current_menu == MENU_NONE) return;
 
     // Menu parameters
