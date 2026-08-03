@@ -6,32 +6,6 @@
 #include "composite.h"
 #include "ui.h"
 
-// Main:
-//     ???
-//     Draw
-//     Colors
-//     Select
-// ???:
-//     Zoom
-//     Redo
-//     ???
-//     Undo
-// Draw:
-//     Bucket
-//     Pencil
-//     Eraser
-//     Line
-// Colors:
-//     Eyedropper
-//     ???
-//     ???
-//     ???
-// Select:
-//     Rectangle +/-
-//     Color +/-
-//     None / Invert
-//     Lasso +/-
-
 void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y) {
     // Based on the algorithm from
     // https://zingl.github.io/Bresenham.pdf p13
@@ -111,37 +85,7 @@ bool input() {
     state_cache.input.last_circle = current_circle;
 
     // Tool menu
-    if (circle_magnitude > 0.1) {
-        if (state_cache.current_menu == MENU_NONE)
-            state_cache.current_menu = MENU_TOOLS;
-    } else {
-        // Check for end of menu input
-        if (last_circle_magnitude > 0.1) {
-            Quadrant input_quadrant = get_quadrant(
-                last_circle.dx,
-                -last_circle.dy,
-                -1 // Slightly overlapping quadrants, no boundary gaps
-            );
-            switch (input_quadrant) {
-                case QUADRANT_UP:
-                    state_cache.current_tool = TOOL_ZOOM;
-                    break;
-                case QUADRANT_RIGHT:
-                    state_cache.current_tool = TOOL_DRAW;
-                    break;
-                case QUADRANT_DOWN:
-                    state_cache.current_tool = TOOL_LINE;
-                    break;
-                case QUADRANT_LEFT:
-                    state_cache.current_tool = TOOL_U2;
-                    break;
-                case QUADRANT_BOUNDARY:
-                    // Should be impossible
-                    break;
-            }
-            state_cache.current_menu = MENU_NONE;
-        }
-    }
+    input_tool_menu(circle_magnitude, last_circle, last_circle_magnitude);
 
     if (use_tool) {
         switch (state_cache.current_tool) {
@@ -225,6 +169,12 @@ void render() {
 	        printf("\x1b[2;0HTool:     ");
 	        break;
 	}
+    printf(
+        "\x1b[3;0HUndo: %hhu [ %hhu ] %hhu      ",
+        state_cache.undo.start,
+        state_cache.undo.current,
+        state_cache.undo.end
+    );
 
     // Display
     gfxFlushBuffers();

@@ -2,6 +2,115 @@
 #include "state.h"
 #include "ui.h"
 
+void input_tool_menu(
+    float circle_magnitude,
+    circlePosition last_circle,
+    float last_circle_magnitude
+) {
+    if (circle_magnitude > 0.1) {
+        if (state_cache.current_menu == MENU_NONE)
+            state_cache.current_menu = MENU_MAIN;
+    } else {
+        // Check for end of menu input
+        if (last_circle_magnitude > 0.1) {
+            Quadrant input_quadrant = get_quadrant(
+                last_circle.dx,
+                -last_circle.dy,
+                -1 // Slightly overlapping quadrants, no boundary gaps
+            );
+            bool exit_menu = state_cache.current_menu != MENU_MAIN;
+            switch (state_cache.current_menu) {
+                case MENU_MAIN:
+                    select_menu_main(input_quadrant);
+                    break;
+                case MENU_MISC:
+                    select_menu_misc(input_quadrant);
+                    break;
+                case MENU_DRAW:
+                    select_menu_draw(input_quadrant);
+                    break;
+                case MENU_NONE:
+                    // Should be impossible
+                    break;
+            }
+            if (exit_menu) state_cache.current_menu = MENU_NONE;
+        }
+    }
+}
+
+void select_menu_main(Quadrant input_quadrant) {
+    switch (input_quadrant) {
+        case QUADRANT_UP:
+            state_cache.current_menu = MENU_MISC;
+            break;
+        case QUADRANT_RIGHT:
+            state_cache.current_menu = MENU_DRAW;
+            break;
+        case QUADRANT_DOWN:
+            // Colors
+            state_cache.current_menu = MENU_NONE;
+            break;
+        case QUADRANT_LEFT:
+            // Select
+            state_cache.current_menu = MENU_NONE;
+            break;
+        case QUADRANT_BOUNDARY:
+            // Should be impossible
+            break;
+    }
+}
+
+void select_menu_misc(Quadrant input_quadrant) {
+    switch (input_quadrant) {
+        case QUADRANT_UP:
+            state_cache.current_tool = TOOL_ZOOM;
+            break;
+        case QUADRANT_RIGHT:
+            redo();
+            break;
+        case QUADRANT_DOWN:
+            // ???
+            break;
+        case QUADRANT_LEFT:
+            undo();
+            break;
+        case QUADRANT_BOUNDARY:
+            // Should be impossible
+            break;
+    }
+}
+
+void select_menu_draw(Quadrant input_quadrant) {
+    switch (input_quadrant) {
+        case QUADRANT_UP:
+            // Bucket
+            break;
+        case QUADRANT_RIGHT:
+            state_cache.current_tool = TOOL_DRAW;
+            break;
+        case QUADRANT_DOWN:
+            // Eraser
+            break;
+        case QUADRANT_LEFT:
+            state_cache.current_tool = TOOL_LINE;
+            break;
+        case QUADRANT_BOUNDARY:
+            // Should be impossible
+            break;
+    }
+}
+
+// Colors:
+//     Eyedropper
+//     ???
+//     ???
+//     ???
+// Select:
+//     Rectangle +/-
+//     Color +/-
+//     None / Invert
+//     Lasso +/-
+
 void render_tool_menu(Framebuffer fb) {
     if (state_cache.current_menu == MENU_NONE) return;
 

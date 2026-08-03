@@ -5,9 +5,21 @@
 
 typedef enum {
     MENU_NONE,
-    MENU_TOOLS,
+    MENU_MAIN,
+    MENU_MISC,
+    MENU_DRAW,
 } Menu;
 
+void input_tool_menu(
+    float circle_magnitude,
+    circlePosition last_circle,
+    float last_circle_magnitude
+);
+
 void render_tool_menu(Framebuffer fb);
+
+void select_menu_main(Quadrant input_quadrant);
+void select_menu_misc(Quadrant input_quadrant);
+void select_menu_draw(Quadrant input_quadrant);
 
 #endif
