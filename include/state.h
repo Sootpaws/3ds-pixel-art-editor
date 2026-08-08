@@ -10,7 +10,7 @@ typedef enum {
     TOOL_ZOOM,
     TOOL_DRAW,
     TOOL_LINE,
-    TOOL_U2,
+    TOOL_SAMPLE,
 } Tool;
 
 typedef struct PixelChange_ PixelChange;
@@ -23,6 +23,7 @@ struct PixelChange_ {
 };
 
 typedef struct {
+    u16 color;
     PixelChange* pixels_changed;
 } UndoEntry;
 
@@ -37,6 +38,7 @@ typedef struct {
     // This is computed from the image's layer data
     u16 image_size;
 
+    u16 current_color;
     Tool current_tool;
     Menu current_menu;
 

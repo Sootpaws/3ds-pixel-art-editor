@@ -48,7 +48,7 @@ void redo() {
         state_save.image[
             pixel_change->x + pixel_change->y *
             state_cache.image_size
-        ] = 255;
+        ] = entry.color;
     }
     // Advance history
     state_cache.undo.current = NEXT(state_cache.undo.current);
@@ -62,6 +62,7 @@ void start_action() {
     state_cache.undo.end = state_cache.undo.current;
     // Initialize the new action entry
     UndoEntry* entry = &state_cache.undo.buffer[state_cache.undo.current];
+    entry->color = state_cache.current_color;
     entry->pixels_changed = NULL;
 
 }
@@ -82,7 +83,7 @@ void end_action() {
 
 void set_pixel(u16 x, u16 y) {
     // Check if the pixel will be changed
-    u16 color = 255;
+    u16 color = state_cache.current_color;
     u16 pixel = x + y * state_cache.image_size;
     u16 previous_color = state_save.image[pixel];
     if (color == previous_color) return;

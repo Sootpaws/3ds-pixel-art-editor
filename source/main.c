@@ -88,16 +88,16 @@ void render() {
 
     switch (state_cache.current_tool) {
         case TOOL_ZOOM:
-	        printf("\x1b[2;0HTool: Zoom");
+	        printf("\x1b[2;0HTool: Zoom  ");
 	        break;
 	    case TOOL_DRAW:
-	        printf("\x1b[2;0HTool: Draw");
+	        printf("\x1b[2;0HTool: Draw  ");
 	        break;
 	    case TOOL_LINE:
-	        printf("\x1b[2;0HTool: Line");
+	        printf("\x1b[2;0HTool: Line  ");
 	        break;
-	    default:
-	        printf("\x1b[2;0HTool:     ");
+	    case TOOL_SAMPLE:
+	        printf("\x1b[2;0HTool: Sample");
 	        break;
 	}
     printf(
@@ -106,6 +106,7 @@ void render() {
         state_cache.undo.current,
         state_cache.undo.end
     );
+    printf("\x1b[4;0HColor: %hu    ", state_cache.current_color);
 
     // Display
     gfxFlushBuffers();
@@ -132,6 +133,7 @@ int main(int argc, char** argv) {
         }
     }
 
+    state_cache.current_color = 255;
     state_cache.current_tool = TOOL_ZOOM;
     state_cache.current_menu = MENU_NONE;
     for (u8 i = 0; i < UNDO_BUFFER_SIZE; i++) {

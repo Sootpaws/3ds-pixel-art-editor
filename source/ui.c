@@ -29,6 +29,8 @@ void input_menu(
                 case MENU_DRAW:
                     select_menu_draw(input_quadrant);
                     break;
+                case MENU_COLOR:
+                    select_menu_color(input_quadrant);
                 case MENU_NONE:
                     // Should be impossible
                     break;
@@ -47,8 +49,7 @@ void select_menu_main(Quadrant input_quadrant) {
             state_cache.current_menu = MENU_DRAW;
             break;
         case QUADRANT_DOWN:
-            // Colors
-            state_cache.current_menu = MENU_NONE;
+            state_cache.current_menu = MENU_COLOR;
             break;
         case QUADRANT_LEFT:
             // Select
@@ -100,16 +101,46 @@ void select_menu_draw(Quadrant input_quadrant) {
     }
 }
 
-// Colors:
-//     Eyedropper
-//     ???
-//     ???
-//     ???
+void select_menu_color(Quadrant input_quadrant) {
+    switch (input_quadrant) {
+        case QUADRANT_UP:
+            state_cache.current_tool = TOOL_SAMPLE;
+            break;
+        case QUADRANT_RIGHT:
+            // ???
+            break;
+        case QUADRANT_DOWN:
+            // ???
+            break;
+        case QUADRANT_LEFT:
+            // ???
+            break;
+        case QUADRANT_BOUNDARY:
+            // Should be impossible
+            break;
+    }
+}
+
 // Select:
 //     Rectangle +/-
 //     Color +/-
 //     None / Invert
 //     Lasso +/-
+
+/*
+    Layers:
+        Scale current layer
+        Toggle hidden
+        Toggle locked
+        Move up/down
+        Delete
+        Merge down
+
+    Top screen info:
+        Battery level
+        Current tool
+        Undo/redo state
+*/
 
 void render_menu(Framebuffer fb) {
     if (state_cache.current_menu == MENU_NONE) return;

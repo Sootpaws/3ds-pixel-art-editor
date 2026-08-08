@@ -44,8 +44,14 @@ void input_tools(
                 end_action();
             }
             break;
-        default:
-            break;
+        case TOOL_SAMPLE:
+            if (touch_active) {
+                s16 x = screen_to_image_x(current_touch.px);
+                s16 y = screen_to_image_y(current_touch.py);
+                if (in_bounds(x, y, state_cache.image_size, state_cache.image_size)) {
+                    state_cache.current_color = state_save.image[x + y * state_cache.image_size];
+                }
+            }
     }
 
     // View movement
