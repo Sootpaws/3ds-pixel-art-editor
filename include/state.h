@@ -79,6 +79,8 @@ typedef struct {
 } StateSettings;
 extern StateSettings state_settings;
 
+void initialize();
+
 float get_zoom_factor();
 
 void undo();

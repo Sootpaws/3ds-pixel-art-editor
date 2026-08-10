@@ -119,43 +119,7 @@ int main(int argc, char** argv) {
 	consoleInit(GFX_TOP, NULL);
 	printf("\x1b[1;0HMrow!");
 
-    state_cache.image_size = 256;
-
-    state_save.image = malloc(
-        state_cache.image_size *
-        state_cache.image_size *
-        sizeof(u8)
-    );
-	for (u16 x = 0; x < state_cache.image_size; x++) {
-        for (u16 y = 0; y < state_cache.image_size; y++) {
-            state_save.image[x + y * state_cache.image_size] =
-                x ^ y;
-        }
-    }
-
-    state_cache.current_color = 255;
-    state_cache.current_tool = TOOL_ZOOM;
-    state_cache.current_menu = MENU_NONE;
-    for (u8 i = 0; i < UNDO_BUFFER_SIZE; i++) {
-        UndoEntry* entry = &state_cache.undo.buffer[i];
-        entry->pixels_changed = NULL;
-    }
-    state_cache.undo.start = 0;
-    state_cache.undo.end = 0;
-    state_cache.undo.current = 0;
-    state_cache.draw_view.x = -state_cache.image_size / 2;
-    state_cache.draw_view.y = -state_cache.image_size / 2;
-    state_cache.draw_view.zoom = 500;
-    state_cache.input.last_use_tool = false;
-    state_cache.input.last_touch.px = 0;
-    state_cache.input.last_touch.py = 0;
-    state_cache.input.drag_start.px = 0;
-    state_cache.input.drag_start.py = 0;
-    state_cache.input.last_circle.dx = 0;
-    state_cache.input.last_circle.dy = 0;
-
-    state_settings.zoom_sensitivity = 64.0;
-    state_settings.circle_dead_zone = 25;
+	initialize();
 
 	// Main loop
 	while (aptMainLoop()) {
