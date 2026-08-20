@@ -1,7 +1,7 @@
 #ifndef _H_COMMON
 #define _H_COMMON
 
-#include <3ds.h>
+#include "platform.h"
 
 #define SCREEN_TOP_WIDTH 400
 #define SCREEN_BOTTOM_WIDTH 320

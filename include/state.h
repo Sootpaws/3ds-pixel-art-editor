@@ -1,7 +1,6 @@
 #ifndef _H_STATE
 #define _H_STATE
 
-#include <3ds.h>
 #include "ui.h"
 
 #define UNDO_BUFFER_SIZE 64

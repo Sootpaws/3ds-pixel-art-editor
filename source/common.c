@@ -1,6 +1,6 @@
 #include "common.h"
-#include "state.h"
 #include <math.h>
+#include "state.h"
 
 FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
     return &self.buffer[(SCREEN_HEIGHT - 1 - y) + x * SCREEN_HEIGHT];

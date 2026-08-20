@@ -1,6 +1,6 @@
+#include "ui.h"
 #include <math.h>
 #include "state.h"
-#include "ui.h"
 
 void input_menu(
     float circle_magnitude,

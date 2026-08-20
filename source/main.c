@@ -1,10 +1,7 @@
-#include <3ds.h>
-#include <stdlib.h>
-#include <stdio.h>
 #include <math.h>
-#include "state.h"
+#include <stdio.h>
 #include "composite.h"
-#include "ui.h"
+#include "state.h"
 #include "tools.h"
 
 bool input() {

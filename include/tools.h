@@ -1,7 +1,7 @@
 #ifndef _H_TOOLS
 #define _H_TOOLS
 
-#include "3ds.h"
+#include "platform.h"
 
 void input_tools(
     bool use_tool, bool last_use_tool,
