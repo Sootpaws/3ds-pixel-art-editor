@@ -5,18 +5,17 @@
 #include "tools.h"
 
 bool input() {
-    hidScanInput();
+    touchPosition current_touch;
+    circlePosition current_circle;
+    u32 keys = read_input(&current_circle, &current_touch);
     bool in_menu = state_cache.current_menu != MENU_NONE;
 
-    u32 keys = hidKeysHeld();
     if (keys & KEY_START) return true;
     bool last_use_tool = state_cache.input.last_use_tool;
     bool use_tool = (keys & (KEY_L | KEY_R)) && !in_menu;
     state_cache.input.last_use_tool = use_tool;
 
     // Drag delta
-    touchPosition current_touch;
-    hidTouchRead(&current_touch);
     touchPosition last_touch = state_cache.input.last_touch;
     s16 drag_x = 0;
     s16 drag_y = 0;
@@ -30,8 +29,6 @@ bool input() {
 
     // Circle pad / X/Y/A/B
     s16 button_delta = 150;
-    circlePosition current_circle;
-    hidCircleRead(&current_circle);
     circlePosition last_circle = state_cache.input.last_circle;
     if (keys & KEY_X) current_circle.dy += button_delta;
     if (keys & KEY_B) current_circle.dy -= button_delta;
@@ -60,15 +57,11 @@ bool input() {
 void render() {
     // Get framebuffers for this frame
     Framebuffer upper_fb;
-    upper_fb.buffer = (FramebufferPixel*)gfxGetFramebuffer(
-        GFX_TOP, GFX_LEFT,
-        NULL, &upper_fb.width
-    );
+    upper_fb.buffer = (FramebufferPixel*)get_framebuffer_top();
+    upper_fb.width = SCREEN_TOP_WIDTH;
     Framebuffer lower_fb;
-    lower_fb.buffer = (FramebufferPixel*)gfxGetFramebuffer(
-        GFX_BOTTOM, GFX_LEFT,
-        NULL, &lower_fb.width
-    );
+    lower_fb.buffer = (FramebufferPixel*)get_framebuffer_bottom();
+    lower_fb.width = SCREEN_BOTTOM_WIDTH;
 
     // Clear screen
     for (u16 x = 0; x < lower_fb.width; x++) {
@@ -104,28 +97,18 @@ void render() {
         state_cache.undo.end
     );
     printf("\x1b[4;0HColor: %hu    ", state_cache.current_color);
-
-    // Display
-    gfxFlushBuffers();
-    gfxSwapBuffers();
 }
 
 int main(int argc, char** argv) {
-    // Set up services
-	gfxInitDefault();
-	consoleInit(GFX_TOP, NULL);
-	printf("\x1b[1;0HMrow!");
-
+    platform_setup();
 	initialize();
 
 	// Main loop
-	while (aptMainLoop()) {
+	while (check_loop()) {
         if (input()) break;
         render();
-		gspWaitForVBlank();
+		end_frame();
 	}
 
-	// Exit services
-	gfxExit();
 	return 0;
 }
