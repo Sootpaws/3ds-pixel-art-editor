@@ -20,6 +20,16 @@ void initialize() {
                 x ^ y;
         }
     }
+    state_save.colors.size = 32;
+    state_save.colors.first_free = 0;
+    state_save.colors.table = malloc(state_save.colors.size * sizeof(ColorEntry));
+    for (u16 i = 1; i < state_save.colors.size; i++) {
+        ColorEntry_free(i);
+    }
+    state_save.colors.table[0].display_index = 0;
+    state_save.colors.table[0].as.present.r = 0x40;
+    state_save.colors.table[0].as.present.g = 0x40;
+    state_save.colors.table[0].as.present.b = 0xc0;
 
     state_cache.current_color = 255;
     state_cache.current_tool = TOOL_ZOOM;
@@ -147,4 +157,10 @@ void PixelChange_free(PixelChange* change) {
     if (change == NULL) return;
     PixelChange_free(change->next_change);
     free(change);
+}
+
+void ColorEntry_free(u16 index) {
+    state_save.colors.table[index].display_index = 0;
+    state_save.colors.table[index].as.absent.next_free = state_save.colors.first_free;
+    state_save.colors.first_free = index;
 }

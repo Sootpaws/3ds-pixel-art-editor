@@ -1,5 +1,6 @@
 #include <math.h>
 #include <stdio.h>
+#include "colors.h"
 #include "composite.h"
 #include "state.h"
 #include "tools.h"
@@ -73,7 +74,8 @@ void render() {
         }
     }
 
-    render_image(lower_fb);
+    // render_image(lower_fb);
+    render_colors(lower_fb);
     render_menu(lower_fb);
 
     switch (state_cache.current_tool) {

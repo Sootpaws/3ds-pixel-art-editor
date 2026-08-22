@@ -26,9 +26,28 @@ typedef struct {
     PixelChange* pixels_changed;
 } UndoEntry;
 
+typedef struct {
+    u16 display_index;
+    union {
+        struct {
+            u8 r;
+            u8 g;
+            u8 b;
+        } present;
+        struct {
+            u16 next_free;
+        } absent;
+    } as;
+} ColorEntry;
+
 /// State saved as part of the current image
 typedef struct {
     u8* image;
+    struct {
+        ColorEntry* table;
+        u16 size;
+        u16 first_free;
+    } colors;
 } StateSave;
 extern StateSave state_save;
 
@@ -92,5 +111,6 @@ void set_pixel(u16 x, u16 y);
 
 void UndoEntry_free(UndoEntry entry);
 void PixelChange_free(PixelChange* change);
+void ColorEntry_free(u16 index);
 
 #endif
