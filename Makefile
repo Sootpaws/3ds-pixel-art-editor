@@ -73,6 +73,8 @@ endif
 LIBS	:= -lm
 ifeq ($(strip $(NATIVE)),)
 	LIBS	+= -lctru
+else
+	LIBS	+= -lSDL3
 endif
 
 #---------------------------------------------------------------------------------
