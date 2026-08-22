@@ -1,6 +1,7 @@
 .envrc
 .direnv
 build
+build-native
 result
 *.3dsx
 *.elf

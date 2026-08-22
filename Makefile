@@ -7,7 +7,13 @@ $(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>dev
 endif
 
 TOPDIR ?= $(CURDIR)
+NATIVE_CC := $(CC)
+NATIVE_NM := $(NM)
 include $(DEVKITARM)/3ds_rules
+ifneq ($(strip $(NATIVE)),)
+	CC := $(NATIVE_CC)
+	NM := $(NATIVE_NM)
+endif
 
 #---------------------------------------------------------------------------------
 # TARGET is the name of the output
@@ -33,6 +39,10 @@ include $(DEVKITARM)/3ds_rules
 #---------------------------------------------------------------------------------
 TARGET		:=	$(notdir $(CURDIR))
 BUILD		:=	build
+ifneq ($(strip $(NATIVE)),)
+	TARGET	:=	$(TARGET)-native
+	BUILD	:=	$(BUILD)-native
+endif
 SOURCES		:=	source
 DATA		:=	data
 INCLUDES	:=	include
@@ -44,20 +54,26 @@ GFXBUILD	:=	$(BUILD)
 #---------------------------------------------------------------------------------
 # options for code generation
 #---------------------------------------------------------------------------------
-ARCH	:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+ifeq ($(strip $(NATIVE)),)
+	ARCH	:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+endif
 
-CFLAGS	:=	-g -Wall -O2 -mword-relocations \
-			-ffunction-sections \
-			$(ARCH)
-
-CFLAGS	+=	$(INCLUDE) -D__3DS__
-
-CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
+CFLAGS	:=	-g -Wall -O2 $(ARCH) $(INCLUDE)
+ifeq ($(strip $(NATIVE)),)
+	CFLAGS	+=  -mword-relocations -ffunction-sections -D__3DS__
+endif
 
 ASFLAGS	:=	-g $(ARCH)
-LDFLAGS	=	-specs=$(SPECDIR)3dsx.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
 
-LIBS	:= -lctru -lm
+LDFLAGS	:=	-g $(ARCH) -Wl,-Map,$(notdir $*.map)
+ifeq ($(strip $(NATIVE)),)
+	LDFLAGS	+=	-specs=$(SPECDIR)3dsx.specs
+endif
+
+LIBS	:= -lm
+ifeq ($(strip $(NATIVE)),)
+	LIBS	+= -lctru
+endif
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing
@@ -75,6 +91,11 @@ ifneq ($(BUILD),$(notdir $(CURDIR)))
 
 export OUTPUT	:=	$(CURDIR)/$(TARGET)
 export TOPDIR	:=	$(CURDIR)
+ifeq ($(strip $(NATIVE)),)
+	RESULT		:=	$(OUTPUT).3dsx
+else
+	RESULT		:=	$(OUTPUT).elf
+endif
 
 export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
 			$(foreach dir,$(GRAPHICS),$(CURDIR)/$(dir)) \
@@ -158,11 +179,14 @@ ifneq ($(ROMFS),)
 	export _3DSXFLAGS += --romfs=$(CURDIR)/$(ROMFS)
 endif
 
-.PHONY: all clean
+.PHONY: all native clean clean_inner
 
 #---------------------------------------------------------------------------------
 all: $(BUILD) $(GFXBUILD) $(DEPSDIR) $(ROMFS_T3XFILES) $(T3XHFILES)
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile $(RESULT)
+
+native:
+	@NATIVE=1 CC=$(NATIVE_CC) NM=$(NATIVE_NM) $(MAKE) --no-print-directory
 
 $(BUILD):
 	@mkdir -p $@
@@ -178,9 +202,11 @@ $(DEPSDIR):
 endif
 
 #---------------------------------------------------------------------------------
-clean:
-	@echo clean ...
+clean_inner:
 	@rm -fr $(BUILD) $(TARGET).3dsx $(OUTPUT).smdh $(TARGET).elf $(GFXBUILD)
+clean: clean_inner
+	@echo clean ...
+	@NATIVE=1 $(MAKE) --no-print-directory clean_inner
 
 #---------------------------------------------------------------------------------
 $(GFXBUILD)/%.t3x	$(BUILD)/%.h	:	%.t3s
