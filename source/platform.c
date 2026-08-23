@@ -50,6 +50,8 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
 
 #define WINDOW_SCALING 2
 #define BORDER_SIZE 10
+#define BOTTOM_SCREEN_OFFSET_X ((SCREEN_TOP_WIDTH - SCREEN_BOTTOM_WIDTH) / 2 + BORDER_SIZE)
+#define BOTTOM_SCREEN_OFFSET_Y (SCREEN_HEIGHT + BORDER_SIZE * 2)
 
 struct {
     SDL_Window* window;
@@ -108,8 +110,8 @@ void end_frame() {
         .h = SCREEN_HEIGHT * WINDOW_SCALING,
     };
     SDL_Rect rect_bottom = {
-        .x = ((SCREEN_TOP_WIDTH - SCREEN_BOTTOM_WIDTH) / 2 + BORDER_SIZE) * WINDOW_SCALING,
-        .y = (SCREEN_HEIGHT + BORDER_SIZE * 2) * WINDOW_SCALING,
+        .x = BOTTOM_SCREEN_OFFSET_X * WINDOW_SCALING,
+        .y = BOTTOM_SCREEN_OFFSET_Y * WINDOW_SCALING,
         .w = SCREEN_BOTTOM_WIDTH * WINDOW_SCALING,
         .h = SCREEN_HEIGHT * WINDOW_SCALING,
     };
@@ -128,9 +130,8 @@ void end_frame() {
     SDL_UpdateWindowSurface(state_platform.window);
 }
 
-#include <stdio.h>
-
 u32 read_input(circlePosition* circle, touchPosition* touch) {
+    // Handle SDL stuff
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         switch (event.type) {
@@ -140,8 +141,33 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
                 break;
         }
     }
+    const bool* keys = SDL_GetKeyboardState(NULL);
 
-    return 0;
+    // Just use the emulated X/Y/A/B buttons for menuing
+    circle->dx = 0;
+    circle->dy = 0;
+
+    // Touch input from mouse, gated by Q
+    float mx;
+    float my;
+    SDL_GetMouseState(&mx, &my);
+    touch->px = mx / WINDOW_SCALING - BOTTOM_SCREEN_OFFSET_X;
+    touch->py = my / WINDOW_SCALING - BOTTOM_SCREEN_OFFSET_Y;
+    if (!keys[SDL_SCANCODE_Q] && !keys[SDL_SCANCODE_E]) {
+        touch->px = 0;
+        touch->py = 0;
+    }
+
+    // Buttons from keyboard
+    u32 buttons = 0;
+    if (keys[SDL_SCANCODE_D]) buttons |= KEY_A;
+    if (keys[SDL_SCANCODE_S]) buttons |= KEY_B;
+    if (keys[SDL_SCANCODE_W]) buttons |= KEY_X;
+    if (keys[SDL_SCANCODE_A]) buttons |= KEY_Y;
+    if (keys[SDL_SCANCODE_E]) buttons |= KEY_R;
+    if (keys[SDL_SCANCODE_ESCAPE]) buttons |= KEY_START;
+
+    return buttons;
 }
 
 #endif
