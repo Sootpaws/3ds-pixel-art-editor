@@ -103,6 +103,7 @@ void render() {
 
 int main(int argc, char** argv) {
     platform_setup();
+	printf("\x1b[2J");
 	initialize();
 
 	// Main loop
