@@ -1,4 +1,5 @@
 #include "platform.h"
+#include "common.h"
 
 // Compiling for 3DS, use libctru
 #ifdef __3DS__
@@ -46,7 +47,6 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
 
 #include <stddef.h>
 #include <SDL3/SDL.h>
-#include "common.h"
 
 #define WINDOW_SCALING 2
 #define BORDER_SIZE 10
