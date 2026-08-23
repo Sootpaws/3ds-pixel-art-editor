@@ -49,6 +49,7 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
 #include "common.h"
 
 #define WINDOW_SCALING 2
+#define BORDER_SIZE 10
 
 struct {
     SDL_Window* window;
@@ -61,8 +62,8 @@ void platform_setup() {
     SDL_Init(SDL_INIT_VIDEO);
     state_platform.window = SDL_CreateWindow(
         "pixel-art-editor",
-        SCREEN_TOP_WIDTH * WINDOW_SCALING,
-        SCREEN_HEIGHT * 2 * WINDOW_SCALING,
+        (SCREEN_TOP_WIDTH + BORDER_SIZE * 2) * WINDOW_SCALING,
+        (SCREEN_HEIGHT * 2 + BORDER_SIZE * 3) * WINDOW_SCALING,
         0
     );
     state_platform.framebuffer_top = SDL_CreateSurface(
@@ -101,19 +102,20 @@ FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
 
 void end_frame() {
     SDL_Rect rect_top = {
-        .x = 0,
-        .y = 0,
+        .x = BORDER_SIZE * WINDOW_SCALING,
+        .y = BORDER_SIZE * WINDOW_SCALING,
         .w = SCREEN_TOP_WIDTH * WINDOW_SCALING,
         .h = SCREEN_HEIGHT * WINDOW_SCALING,
     };
     SDL_Rect rect_bottom = {
-        .x = (SCREEN_TOP_WIDTH - SCREEN_BOTTOM_WIDTH) / 2 * WINDOW_SCALING,
-        .y = SCREEN_HEIGHT * WINDOW_SCALING,
+        .x = ((SCREEN_TOP_WIDTH - SCREEN_BOTTOM_WIDTH) / 2 + BORDER_SIZE) * WINDOW_SCALING,
+        .y = (SCREEN_HEIGHT + BORDER_SIZE * 2) * WINDOW_SCALING,
         .w = SCREEN_BOTTOM_WIDTH * WINDOW_SCALING,
         .h = SCREEN_HEIGHT * WINDOW_SCALING,
     };
 
     SDL_Surface* window_surface = SDL_GetWindowSurface(state_platform.window);
+    SDL_ClearSurface(window_surface, 0.1, 0.1, 0.1, 0.0);
     SDL_BlitSurfaceScaled(
         state_platform.framebuffer_top, NULL,
         window_surface, &rect_top, SDL_SCALEMODE_NEAREST
