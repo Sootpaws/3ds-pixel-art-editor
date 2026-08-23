@@ -24,6 +24,10 @@ u8* get_framebuffer_bottom() {
     return gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
 }
 
+FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
+    return &self.buffer[(SCREEN_HEIGHT - 1 - y) + x * SCREEN_HEIGHT];
+}
+
 void end_frame() {
     gfxFlushBuffers();
     gfxSwapBuffers();
@@ -38,40 +42,103 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
 }
 
 // Compiling for a "normal" machine
-#endif
-#ifndef __3DS__
+#else
 
 #include <stddef.h>
+#include <SDL3/SDL.h>
+#include "common.h"
+
+#define WINDOW_SCALING 2
+
+struct {
+    SDL_Window* window;
+    SDL_Surface* framebuffer_top;
+    SDL_Surface* framebuffer_bottom;
+    bool running;
+} state_platform;
 
 void platform_setup() {
-    // TODO
+    SDL_Init(SDL_INIT_VIDEO);
+    state_platform.window = SDL_CreateWindow(
+        "pixel-art-editor",
+        SCREEN_TOP_WIDTH * WINDOW_SCALING,
+        SCREEN_HEIGHT * 2 * WINDOW_SCALING,
+        0
+    );
+    state_platform.framebuffer_top = SDL_CreateSurface(
+        SCREEN_TOP_WIDTH,SCREEN_HEIGHT,
+        SDL_PIXELFORMAT_BGR24
+    );
+    state_platform.framebuffer_bottom = SDL_CreateSurface(
+        SCREEN_BOTTOM_WIDTH, SCREEN_HEIGHT,
+        SDL_PIXELFORMAT_BGR24
+    );
+    state_platform.running = true;
 }
 
 void platform_exit() {
-    // TODO
+    SDL_DestroyWindow(state_platform.window);
+    SDL_DestroySurface(state_platform.framebuffer_top);
+    SDL_DestroySurface(state_platform.framebuffer_bottom);
+    SDL_Quit();
 }
 
 bool check_loop() {
-    // TODO
-    return false;
+    return state_platform.running;
 }
 
 u8* get_framebuffer_top() {
-    // TODO
-    return NULL;
+    return state_platform.framebuffer_top->pixels;
 }
 
 u8* get_framebuffer_bottom() {
-    // TODO
-    return NULL;
+    return state_platform.framebuffer_bottom->pixels;
+}
+
+FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
+    return &self.buffer[x + y * self.width];
 }
 
 void end_frame() {
-    // TODO
+    SDL_Rect rect_top = {
+        .x = 0,
+        .y = 0,
+        .w = SCREEN_TOP_WIDTH * WINDOW_SCALING,
+        .h = SCREEN_HEIGHT * WINDOW_SCALING,
+    };
+    SDL_Rect rect_bottom = {
+        .x = (SCREEN_TOP_WIDTH - SCREEN_BOTTOM_WIDTH) / 2 * WINDOW_SCALING,
+        .y = SCREEN_HEIGHT * WINDOW_SCALING,
+        .w = SCREEN_BOTTOM_WIDTH * WINDOW_SCALING,
+        .h = SCREEN_HEIGHT * WINDOW_SCALING,
+    };
+
+    SDL_Surface* window_surface = SDL_GetWindowSurface(state_platform.window);
+    SDL_BlitSurfaceScaled(
+        state_platform.framebuffer_top, NULL,
+        window_surface, &rect_top, SDL_SCALEMODE_NEAREST
+    );
+    SDL_BlitSurfaceScaled(
+        state_platform.framebuffer_bottom, NULL,
+        window_surface, &rect_bottom, SDL_SCALEMODE_NEAREST
+    );
+
+    SDL_UpdateWindowSurface(state_platform.window);
 }
 
+#include <stdio.h>
+
 u32 read_input(circlePosition* circle, touchPosition* touch) {
-    // TODO
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        switch (event.type) {
+            case SDL_EVENT_QUIT:
+                state_platform.running = false;
+            default:
+                break;
+        }
+    }
+
     return 0;
 }
 

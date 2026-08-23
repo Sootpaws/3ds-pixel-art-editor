@@ -2,10 +2,6 @@
 #include <math.h>
 #include "state.h"
 
-FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
-    return &self.buffer[(SCREEN_HEIGHT - 1 - y) + x * SCREEN_HEIGHT];
-}
-
 s16 screen_to_image_x(u16 screen_x) {
     return (screen_x - SCREEN_BOTTOM_WIDTH / 2) *
         state_cache.image_size / get_zoom_factor() -
