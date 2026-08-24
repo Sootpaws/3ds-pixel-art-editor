@@ -109,9 +109,4 @@ void end_action();
 
 void set_pixel(u16 x, u16 y);
 
-void UndoEntry_free(UndoEntry entry);
-void PixelChange_free(PixelChange* change);
-u16 ColorEntry_alloc();
-void ColorEntry_free(u16 index);
-
 #endif

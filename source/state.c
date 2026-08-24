@@ -2,6 +2,11 @@
 #include <math.h>
 #include <stdlib.h>
 
+void UndoEntry_free(UndoEntry entry);
+void PixelChange_free(PixelChange* change);
+u16 ColorEntry_alloc();
+void ColorEntry_free(u16 index);
+
 StateSave state_save;
 StateCache state_cache;
 StateSettings state_settings;
@@ -128,8 +133,6 @@ void end_action() {
         state_cache.undo.start = NEXT(state_cache.undo.start);
     }
 }
-
-#undef NEXT
 
 void set_pixel(u16 x, u16 y) {
     // Check if the pixel will be changed
