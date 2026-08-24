@@ -213,11 +213,21 @@ void remove_color(u16 display_index) {
     if (display_index == 0) return;
     u16 index = color_at_display(display_index);
     if (index == 0) return;
+    for (u16 x = 0; x < state_cache.image_size; x++) {
+        for (u16 y = 0; y < state_cache.image_size; y++) {
+            if (state_save.image[x + y * state_cache.image_size] == index) return;
+        }
+    }
+    ColorEntry* old_color = &state_save.colors.table[index];
     UndoEntry* entry = UndoEntry_alloc();
     end_action();
     entry->action = ACTION_COLOR_ALLOC;
     entry->as.color_alloc.is_free = true;
+    entry->as.color_alloc.r = old_color->as.present.r;
+    entry->as.color_alloc.g = old_color->as.present.g;
+    entry->as.color_alloc.b = old_color->as.present.b;
     entry->as.color_alloc.index = display_index;
+    if (state_cache.current_color == index) state_cache.current_color = 0;
     ColorEntry_free(index);
 }
 
