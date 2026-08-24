@@ -2,9 +2,11 @@
 #include <math.h>
 #include <stdlib.h>
 
+UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);
 void PixelChange_free(PixelChange* change);
-u16 ColorEntry_alloc();
+u16 color_at_display(u16 display_index);
+void ColorEntry_alloc(u16 display_index);
 void ColorEntry_free(u16 index);
 
 StateSave state_save;
@@ -32,17 +34,13 @@ void initialize() {
         ColorEntry_free(i);
     }
     state_save.colors.table[0].display_index = 0;
-    state_save.colors.table[0].as.present.r = 0x40;
-    state_save.colors.table[0].as.present.g = 0x40;
-    state_save.colors.table[0].as.present.b = 0xc0;
+    state_save.colors.table[0].as.present.r = 0;
+    state_save.colors.table[0].as.present.g = 0;
+    state_save.colors.table[0].as.present.b = 0;
 
     state_cache.current_color = 255;
     state_cache.current_tool = TOOL_ZOOM;
     state_cache.current_menu = MENU_NONE;
-    for (u8 i = 0; i < UNDO_BUFFER_SIZE; i++) {
-        UndoEntry* entry = &state_cache.undo.buffer[i];
-        entry->pixels_changed = NULL;
-    }
     state_cache.undo.start = 0;
     state_cache.undo.end = 0;
     state_cache.undo.current = 0;
@@ -76,15 +74,26 @@ void undo() {
         % UNDO_BUFFER_SIZE;
     // Revert action at current
     UndoEntry entry = state_cache.undo.buffer[state_cache.undo.current];
-    for (
-        PixelChange* pixel_change = entry.pixels_changed;
-        pixel_change != NULL;
-        pixel_change = pixel_change->next_change
-    ) {
-        state_save.image[
-            pixel_change->x + pixel_change->y *
-            state_cache.image_size
-        ] = pixel_change->previous_color;
+    switch (entry.action) {
+        case ACTION_PIXELS:
+            for (
+                PixelChange* pixel_change = entry.as.pixels.changed;
+                pixel_change != NULL;
+                pixel_change = pixel_change->next_change
+            ) {
+                state_save.image[
+                    pixel_change->x + pixel_change->y *
+                    state_cache.image_size
+                ] = pixel_change->previous_color;
+            }
+            break;
+        case ACTION_COLOR_ALLOC:
+            if (entry.as.color_alloc.is_free) {
+                ColorEntry_alloc(entry.as.color_alloc.index);
+            } else {
+                ColorEntry_free(color_at_display(entry.as.color_alloc.index));
+            }
+            break;
     }
 }
 
@@ -95,30 +104,36 @@ void redo() {
     }
     // Perform action at current
     UndoEntry entry = state_cache.undo.buffer[state_cache.undo.current];
-    for (
-        PixelChange* pixel_change = entry.pixels_changed;
-        pixel_change != NULL;
-        pixel_change = pixel_change->next_change
-    ) {
-        state_save.image[
-            pixel_change->x + pixel_change->y *
-            state_cache.image_size
-        ] = entry.color;
+    switch (entry.action) {
+        case ACTION_PIXELS:
+            for (
+                PixelChange* pixel_change = entry.as.pixels.changed;
+                pixel_change != NULL;
+                pixel_change = pixel_change->next_change
+            ) {
+                state_save.image[
+                    pixel_change->x + pixel_change->y *
+                    state_cache.image_size
+                ] = entry.as.pixels.color;
+            }
+            break;
+        case ACTION_COLOR_ALLOC:
+            if (entry.as.color_alloc.is_free) {
+                ColorEntry_free(color_at_display(entry.as.color_alloc.index));
+            } else {
+                ColorEntry_alloc(entry.as.color_alloc.index);
+            }
+            break;
     }
     // Advance history
     state_cache.undo.current = NEXT(state_cache.undo.current);
 }
 
 void start_action() {
-    // Discard all history past the current point
-    for (u8 i = state_cache.undo.current; i != state_cache.undo.end; i = NEXT(i)) {
-        UndoEntry_free(state_cache.undo.buffer[i]);
-    }
-    state_cache.undo.end = state_cache.undo.current;
-    // Initialize the new action entry
-    UndoEntry* entry = &state_cache.undo.buffer[state_cache.undo.current];
-    entry->color = state_cache.current_color;
-    entry->pixels_changed = NULL;
+    UndoEntry* entry = UndoEntry_alloc();
+    entry->action = ACTION_PIXELS;
+    entry->as.pixels.color = state_cache.current_color;
+    entry->as.pixels.changed = NULL;
 
 }
 
@@ -146,14 +161,53 @@ void set_pixel(u16 x, u16 y) {
     change->y = y;
     change->previous_color = previous_color;
     UndoEntry* entry = &state_cache.undo.buffer[state_cache.undo.current];
-    change->next_change = entry->pixels_changed;
-    entry->pixels_changed = change;
+    entry->action = ACTION_PIXELS;
+    change->next_change = entry->as.pixels.changed;
+    entry->as.pixels.changed = change;
     // Actually plot the pixel
     state_save.image[pixel] = color;
 }
 
+void add_color(u16 display_index) {
+    if (display_index == 0 || color_at_display(display_index) != 0) return;
+    UndoEntry* entry = UndoEntry_alloc();
+    end_action();
+    entry->action = ACTION_COLOR_ALLOC;
+    entry->as.color_alloc.is_free = false;
+    entry->as.color_alloc.index = display_index;
+    ColorEntry_alloc(display_index);
+}
+
+void remove_color(u16 display_index) {
+    if (display_index == 0) return;
+    u16 index = color_at_display(display_index);
+    if (index == 0) return;
+    UndoEntry* entry = UndoEntry_alloc();
+    end_action();
+    entry->action = ACTION_COLOR_ALLOC;
+    entry->as.color_alloc.is_free = true;
+    entry->as.color_alloc.index = display_index;
+    ColorEntry_free(index);
+}
+
+UndoEntry* UndoEntry_alloc() {
+    // Discard all history past the current point
+    for (u8 i = state_cache.undo.current; i != state_cache.undo.end; i = NEXT(i)) {
+        UndoEntry_free(state_cache.undo.buffer[i]);
+    }
+    state_cache.undo.end = state_cache.undo.current;
+    // Return the allocated entry
+    return &state_cache.undo.buffer[state_cache.undo.current];
+}
+
 void UndoEntry_free(UndoEntry entry) {
-    PixelChange_free(entry.pixels_changed);
+    switch (entry.action) {
+        case ACTION_PIXELS:
+            PixelChange_free(entry.as.pixels.changed);
+            break;
+        case ACTION_COLOR_ALLOC:
+            break;
+    }
 }
 
 void PixelChange_free(PixelChange* change) {
@@ -162,7 +216,15 @@ void PixelChange_free(PixelChange* change) {
     free(change);
 }
 
-u16 ColorEntry_alloc() {
+// This does not handle entry 0!
+u16 color_at_display(u16 display_index) {
+    for (u16 i = 0; i < state_save.colors.size; i++) {
+        if (state_save.colors.table[i].display_index == display_index) return i;
+    }
+    return 0;
+}
+
+void ColorEntry_alloc(u16 display_index) {
     if (state_save.colors.first_free == 0) {
         state_save.colors.size += 8;
         state_save.colors.table = realloc(
@@ -176,9 +238,10 @@ u16 ColorEntry_alloc() {
 
     u16 index = state_save.colors.first_free;
     state_save.colors.first_free = state_save.colors.table[index].as.absent.next_free;
-    state_save.colors.table[index].display_index = index;
-
-    return index;
+    state_save.colors.table[index].display_index = display_index;
+    state_save.colors.table[index].as.present.r = 0;
+    state_save.colors.table[index].as.present.g = 0;
+    state_save.colors.table[index].as.present.b = 0;
 }
 
 void ColorEntry_free(u16 index) {
