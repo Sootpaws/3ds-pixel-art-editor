@@ -5,7 +5,7 @@
 UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);
 void PixelChange_free(PixelChange* change);
-void ColorEntry_alloc(u16 display_index);
+void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b);
 void ColorEntry_free(u16 index);
 
 StateSave state_save;
@@ -103,7 +103,12 @@ void undo() {
             break;
         case ACTION_COLOR_ALLOC:
             if (entry.as.color_alloc.is_free) {
-                ColorEntry_alloc(entry.as.color_alloc.index);
+                ColorEntry_alloc(
+                    entry.as.color_alloc.index,
+                    entry.as.color_alloc.r,
+                    entry.as.color_alloc.g,
+                    entry.as.color_alloc.b
+                );
             } else {
                 ColorEntry_free(color_at_display(entry.as.color_alloc.index));
             }
@@ -135,7 +140,12 @@ void redo() {
             if (entry.as.color_alloc.is_free) {
                 ColorEntry_free(color_at_display(entry.as.color_alloc.index));
             } else {
-                ColorEntry_alloc(entry.as.color_alloc.index);
+                ColorEntry_alloc(
+                    entry.as.color_alloc.index,
+                    entry.as.color_alloc.r,
+                    entry.as.color_alloc.g,
+                    entry.as.color_alloc.b
+                );
             }
             break;
     }
@@ -184,12 +194,19 @@ void set_pixel(u16 x, u16 y) {
 
 void add_color(u16 display_index) {
     if (display_index == 0 || color_at_display(display_index) != 0) return;
+    ColorEntry* current_color = &state_save.colors.table[state_cache.current_color];
+    u8 r = current_color->as.present.r;
+    u8 g = current_color->as.present.g;
+    u8 b = current_color->as.present.b;
     UndoEntry* entry = UndoEntry_alloc();
     end_action();
     entry->action = ACTION_COLOR_ALLOC;
     entry->as.color_alloc.is_free = false;
+    entry->as.color_alloc.r = r;
+    entry->as.color_alloc.g = g;
+    entry->as.color_alloc.b = b;
     entry->as.color_alloc.index = display_index;
-    ColorEntry_alloc(display_index);
+    ColorEntry_alloc(display_index, r, g, b);
 }
 
 void remove_color(u16 display_index) {
@@ -238,7 +255,7 @@ void PixelChange_free(PixelChange* change) {
     free(change);
 }
 
-void ColorEntry_alloc(u16 display_index) {
+void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b) {
     if (state_save.colors.first_free == 0) {
         state_save.colors.size += 8;
         state_save.colors.table = realloc(
@@ -253,9 +270,9 @@ void ColorEntry_alloc(u16 display_index) {
     u16 index = state_save.colors.first_free;
     state_save.colors.first_free = state_save.colors.table[index].as.absent.next_free;
     state_save.colors.table[index].display_index = display_index;
-    state_save.colors.table[index].as.present.r = 0;
-    state_save.colors.table[index].as.present.g = 0;
-    state_save.colors.table[index].as.present.b = 0;
+    state_save.colors.table[index].as.present.r = r;
+    state_save.colors.table[index].as.present.g = g;
+    state_save.colors.table[index].as.present.b = b;
 }
 
 void ColorEntry_free(u16 index) {

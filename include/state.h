@@ -38,6 +38,9 @@ typedef struct {
         } pixels;
         struct {
             bool is_free;
+            u8 r;
+            u8 g;
+            u8 b;
             u16 index;
         } color_alloc;
     } as;
