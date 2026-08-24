@@ -114,6 +114,11 @@ void select_menu_color(Quadrant input_quadrant, bool use_key) {
             break;
         case QUADRANT_RIGHT:
             // Edit color / Move color
+            if (!use_key) {
+                state_cache.current_tool = TOOL_COLOR_EDIT;
+            } else {
+                state_cache.current_tool = TOOL_COLOR_MOVE;
+            }
             break;
         case QUADRANT_DOWN:
             state_cache.current_tool = TOOL_COLOR_SELECT;

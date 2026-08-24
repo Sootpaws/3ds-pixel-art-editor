@@ -82,10 +82,13 @@ void render() {
         case TOOL_SAMPLE:
             render_image(lower_fb);
             break;
+        case TOOL_COLOR_MOVE:
         case TOOL_COLOR_SELECT:
         case TOOL_COLOR_ADD:
         case TOOL_COLOR_REMOVE:
             render_colors(lower_fb);
+            break;
+        case TOOL_COLOR_EDIT:
             break;
     }
     render_menu(lower_fb);
@@ -102,6 +105,12 @@ void render() {
 	        break;
 	    case TOOL_SAMPLE:
 	        printf("\x1b[2;0HTool: Sample      ");
+	        break;
+	    case TOOL_COLOR_EDIT:
+	        printf("\x1b[2;0HTool: Edit Color  ");
+	        break;
+	    case TOOL_COLOR_MOVE:
+	        printf("\x1b[2;0HTool: Move Color  ");
 	        break;
    	    case TOOL_COLOR_SELECT:
    	        printf("\x1b[2;0HTool: Select Color");
