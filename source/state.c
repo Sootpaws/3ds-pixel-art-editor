@@ -23,22 +23,37 @@ void initialize() {
     );
     for (u16 x = 0; x < state_cache.image_size; x++) {
         for (u16 y = 0; y < state_cache.image_size; y++) {
-            state_save.image[x + y * state_cache.image_size] =
-                x ^ y;
+            state_save.image[x + y * state_cache.image_size] = 1;
         }
     }
     state_save.colors.size = 8;
     state_save.colors.first_free = 0;
     state_save.colors.table = malloc(state_save.colors.size * sizeof(ColorEntry));
-    for (u16 i = 1; i < state_save.colors.size; i++) {
+    for (u16 i = 5; i < state_save.colors.size; i++) {
         ColorEntry_free(i);
     }
     state_save.colors.table[0].display_index = 0;
     state_save.colors.table[0].as.present.r = 0;
     state_save.colors.table[0].as.present.g = 0;
     state_save.colors.table[0].as.present.b = 0;
+    state_save.colors.table[1].display_index = 1;
+    state_save.colors.table[1].as.present.r = 0xff;
+    state_save.colors.table[1].as.present.g = 0xff;
+    state_save.colors.table[1].as.present.b = 0xff;
+    state_save.colors.table[2].display_index = 2;
+    state_save.colors.table[2].as.present.r = 0xff;
+    state_save.colors.table[2].as.present.g = 0;
+    state_save.colors.table[2].as.present.b = 0;
+    state_save.colors.table[3].display_index = 3;
+    state_save.colors.table[3].as.present.r = 0;
+    state_save.colors.table[3].as.present.g = 0xff;
+    state_save.colors.table[3].as.present.b = 0;
+    state_save.colors.table[4].display_index = 4;
+    state_save.colors.table[4].as.present.r = 0;
+    state_save.colors.table[4].as.present.g = 0;
+    state_save.colors.table[4].as.present.b = 0xff;
 
-    state_cache.current_color = 255;
+    state_cache.current_color = 0;
     state_cache.current_tool = TOOL_ZOOM;
     state_cache.current_menu = MENU_NONE;
     state_cache.undo.start = 0;
