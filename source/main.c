@@ -66,6 +66,14 @@ void render() {
     lower_fb.width = SCREEN_BOTTOM_WIDTH;
 
     // Clear screen
+    for (u16 x = 0; x < upper_fb.width; x++) {
+        for (u16 y = 0; y < SCREEN_HEIGHT; y++) {
+            FramebufferPixel* pixel = Framebuffer_get_pixel(upper_fb, x, y);
+            pixel->r = 0;
+            pixel->g = 0;
+            pixel->b = 0;
+        }
+    }
     for (u16 x = 0; x < lower_fb.width; x++) {
         for (u16 y = 0; y < SCREEN_HEIGHT; y++) {
             FramebufferPixel* pixel = Framebuffer_get_pixel(lower_fb, x, y);

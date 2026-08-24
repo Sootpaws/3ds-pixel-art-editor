@@ -6,7 +6,6 @@
 
 void platform_setup() {
 	gfxInitDefault();
-	consoleInit(GFX_TOP, NULL);
 }
 
 void platform_exit() {
