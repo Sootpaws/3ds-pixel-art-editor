@@ -10,6 +10,4 @@ void input_tools(
     s16 drag_x, s16 drag_y
 );
 
-void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
-
 #endif

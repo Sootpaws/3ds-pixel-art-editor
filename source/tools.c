@@ -1,6 +1,10 @@
 #include "tools.h"
 #include <stdlib.h>
 #include "state.h"
+#include "colors.h"
+
+void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
+u16 color_position(u16 px, u16 py);
 
 void input_tools(
     bool use_tool, bool last_use_tool,
@@ -52,6 +56,17 @@ void input_tools(
                     state_cache.current_color = state_save.image[x + y * state_cache.image_size];
                 }
             }
+            break;
+        case TOOL_COLOR_ADD:
+            if (touch_active && !last_touch_active) {
+                add_color(color_position(current_touch.px, current_touch.py));
+            }
+            break;
+        case TOOL_COLOR_REMOVE:
+            if (touch_active && !last_touch_active) {
+                remove_color(color_position(current_touch.px, current_touch.py));
+            }
+            break;
     }
 
     // View movement
@@ -91,4 +106,8 @@ void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y) {
             y += y_advance;
         }
     }
+}
+
+u16 color_position(u16 px, u16 py) {
+    return px / COLOR_SIZE + py / COLOR_SIZE * COLORS_PER_ROW;
 }
