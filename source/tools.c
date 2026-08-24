@@ -57,6 +57,16 @@ void input_tools(
                 }
             }
             break;
+        case TOOL_COLOR_SELECT:
+            if (touch_active && !last_touch_active) {
+                u16 index = color_at_display(
+                    color_position(current_touch.px, current_touch.py)
+                );
+                if (index == 0 || state_save.colors.table[index].display_index != 0) {
+                    state_cache.current_color = index;
+                }
+            }
+            break;
         case TOOL_COLOR_ADD:
             if (touch_active && !last_touch_active) {
                 add_color(color_position(current_touch.px, current_touch.py));

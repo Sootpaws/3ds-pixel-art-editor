@@ -113,13 +113,12 @@ void select_menu_color(Quadrant input_quadrant, bool use_key) {
             state_cache.current_tool = TOOL_SAMPLE;
             break;
         case QUADRANT_RIGHT:
-            // Edit color
+            // Edit color / Move color
             break;
         case QUADRANT_DOWN:
-            // Select color
+            state_cache.current_tool = TOOL_COLOR_SELECT;
             break;
         case QUADRANT_LEFT:
-            // Add color / Remove color
             if (!use_key) {
                 state_cache.current_tool = TOOL_COLOR_ADD;
             } else {
@@ -150,6 +149,7 @@ void select_menu_color(Quadrant input_quadrant, bool use_key) {
     Top screen info:
         Battery level
         Current tool
+        Current color
         Undo/redo state
 */
 

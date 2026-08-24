@@ -10,6 +10,7 @@ typedef enum {
     TOOL_DRAW,
     TOOL_LINE,
     TOOL_SAMPLE,
+    TOOL_COLOR_SELECT,
     TOOL_COLOR_ADD,
     TOOL_COLOR_REMOVE,
 } Tool;
@@ -126,5 +127,6 @@ void end_action();
 void set_pixel(u16 x, u16 y);
 void add_color(u16 display_index);
 void remove_color(u16 display_index);
+u16 color_at_display(u16 display_index);
 
 #endif

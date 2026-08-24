@@ -82,6 +82,7 @@ void render() {
         case TOOL_SAMPLE:
             render_image(lower_fb);
             break;
+        case TOOL_COLOR_SELECT:
         case TOOL_COLOR_ADD:
         case TOOL_COLOR_REMOVE:
             render_colors(lower_fb);
@@ -102,6 +103,9 @@ void render() {
 	    case TOOL_SAMPLE:
 	        printf("\x1b[2;0HTool: Sample      ");
 	        break;
+   	    case TOOL_COLOR_SELECT:
+   	        printf("\x1b[2;0HTool: Select Color");
+   	        break;
    	    case TOOL_COLOR_ADD:
    	        printf("\x1b[2;0HTool: Add Color   ");
    	        break;
@@ -115,7 +119,11 @@ void render() {
         state_cache.undo.current,
         state_cache.undo.end
     );
-    printf("\x1b[4;0HColor: %hu    ", state_cache.current_color);
+    ColorEntry* c = &state_save.colors.table[state_cache.current_color];
+    printf(
+        "\x1b[4;0HColor: %hu %hhu %hhu %hhu          ", state_cache.current_color,
+        c->as.present.r, c->as.present.g, c->as.present.b
+    );
 }
 
 int main(int argc, char** argv) {

@@ -5,7 +5,6 @@
 UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);
 void PixelChange_free(PixelChange* change);
-u16 color_at_display(u16 display_index);
 void ColorEntry_alloc(u16 display_index);
 void ColorEntry_free(u16 index);
 
@@ -205,6 +204,14 @@ void remove_color(u16 display_index) {
     ColorEntry_free(index);
 }
 
+// This does not handle entry 0!
+u16 color_at_display(u16 display_index) {
+    for (u16 i = 0; i < state_save.colors.size; i++) {
+        if (state_save.colors.table[i].display_index == display_index) return i;
+    }
+    return 0;
+}
+
 UndoEntry* UndoEntry_alloc() {
     // Discard all history past the current point
     for (u8 i = state_cache.undo.current; i != state_cache.undo.end; i = NEXT(i)) {
@@ -229,14 +236,6 @@ void PixelChange_free(PixelChange* change) {
     if (change == NULL) return;
     PixelChange_free(change->next_change);
     free(change);
-}
-
-// This does not handle entry 0!
-u16 color_at_display(u16 display_index) {
-    for (u16 i = 0; i < state_save.colors.size; i++) {
-        if (state_save.colors.table[i].display_index == display_index) return i;
-    }
-    return 0;
 }
 
 void ColorEntry_alloc(u16 display_index) {
