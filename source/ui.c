@@ -107,13 +107,13 @@ void select_menu_color(Quadrant input_quadrant) {
             state_cache.current_tool = TOOL_SAMPLE;
             break;
         case QUADRANT_RIGHT:
-            // ???
+            // Edit color
             break;
         case QUADRANT_DOWN:
-            // ???
+            // Select color
             break;
         case QUADRANT_LEFT:
-            // ???
+            // Add color / Remove color
             break;
         case QUADRANT_BOUNDARY:
             // Should be impossible

@@ -20,7 +20,7 @@ void initialize() {
                 x ^ y;
         }
     }
-    state_save.colors.size = 32;
+    state_save.colors.size = 8;
     state_save.colors.first_free = 0;
     state_save.colors.table = malloc(state_save.colors.size * sizeof(ColorEntry));
     for (u16 i = 1; i < state_save.colors.size; i++) {
@@ -157,6 +157,25 @@ void PixelChange_free(PixelChange* change) {
     if (change == NULL) return;
     PixelChange_free(change->next_change);
     free(change);
+}
+
+u16 ColorEntry_alloc() {
+    if (state_save.colors.first_free == 0) {
+        state_save.colors.size += 8;
+        state_save.colors.table = realloc(
+            state_save.colors.table,
+            state_save.colors.size * sizeof(ColorEntry)
+        );
+        for (u16 i = 1; i <= 8; i++) {
+            ColorEntry_free(state_save.colors.size - i);
+        }
+    }
+
+    u16 index = state_save.colors.first_free;
+    state_save.colors.first_free = state_save.colors.table[index].as.absent.next_free;
+    state_save.colors.table[index].display_index = index;
+
+    return index;
 }
 
 void ColorEntry_free(u16 index) {
