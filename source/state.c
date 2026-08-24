@@ -6,6 +6,7 @@ UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);
 void PixelChange_free(PixelChange* change);
 void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b);
+void ColorEntry_move(u16 start_index, u16 end_index);
 void ColorEntry_free(u16 index);
 
 StateSave state_save;
@@ -113,6 +114,12 @@ void undo() {
                 ColorEntry_free(color_at_display(entry.as.color_alloc.index));
             }
             break;
+        case ACTION_COLOR_MOVE:
+            ColorEntry_move(
+                entry.as.color_move.end_index,
+                entry.as.color_move.start_index
+            );
+            break;
     }
 }
 
@@ -147,6 +154,12 @@ void redo() {
                     entry.as.color_alloc.b
                 );
             }
+            break;
+        case ACTION_COLOR_MOVE:
+            ColorEntry_move(
+                entry.as.color_move.start_index,
+                entry.as.color_move.end_index
+            );
             break;
     }
     // Advance history
@@ -231,6 +244,16 @@ void remove_color(u16 display_index) {
     ColorEntry_free(index);
 }
 
+void move_color(u16 start_index, u16 end_index) {
+    if (start_index == 0 || end_index == 0) return;
+    UndoEntry* entry = UndoEntry_alloc();
+    end_action();
+    entry->action = ACTION_COLOR_MOVE;
+    entry->as.color_move.start_index = start_index;
+    entry->as.color_move.end_index = end_index;
+    ColorEntry_move(start_index, end_index);
+}
+
 // This does not handle entry 0!
 u16 color_at_display(u16 display_index) {
     for (u16 i = 0; i < state_save.colors.size; i++) {
@@ -255,6 +278,8 @@ void UndoEntry_free(UndoEntry entry) {
             PixelChange_free(entry.as.pixels.changed);
             break;
         case ACTION_COLOR_ALLOC:
+            break;
+        case ACTION_COLOR_MOVE:
             break;
     }
 }
@@ -283,6 +308,15 @@ void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b) {
     state_save.colors.table[index].as.present.r = r;
     state_save.colors.table[index].as.present.g = g;
     state_save.colors.table[index].as.present.b = b;
+}
+
+void ColorEntry_move(u16 start_index, u16 end_index) {
+    u16 start_data = color_at_display(start_index);
+    u16 end_data = color_at_display(end_index);
+    state_save.colors.table[start_data].display_index = end_index;
+    if (end_data != 0) {
+        state_save.colors.table[end_data].display_index = start_index;
+    }
 }
 
 void ColorEntry_free(u16 index) {

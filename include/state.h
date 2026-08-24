@@ -29,6 +29,7 @@ struct PixelChange_ {
 typedef enum {
     ACTION_PIXELS,
     ACTION_COLOR_ALLOC,
+    ACTION_COLOR_MOVE,
 } ActionType;
 
 typedef struct {
@@ -45,6 +46,10 @@ typedef struct {
             u8 b;
             u16 index;
         } color_alloc;
+        struct {
+            u16 start_index;
+            u16 end_index;
+        } color_move;
     } as;
 } UndoEntry;
 
@@ -132,6 +137,7 @@ void end_action();
 void set_pixel(u16 x, u16 y);
 void add_color(u16 display_index);
 void remove_color(u16 display_index);
+void move_color(u16 start_index, u16 end_index);
 u16 color_at_display(u16 display_index);
 
 #endif
