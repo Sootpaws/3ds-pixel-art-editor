@@ -10,6 +10,8 @@ typedef enum {
     TOOL_DRAW,
     TOOL_LINE,
     TOOL_SAMPLE,
+    TOOL_COLOR_ADD,
+    TOOL_COLOR_REMOVE,
 } Tool;
 
 typedef struct PixelChange_ PixelChange;

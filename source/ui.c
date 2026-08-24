@@ -2,10 +2,16 @@
 #include <math.h>
 #include "state.h"
 
+void select_menu_main(Quadrant input_quadrant);
+void select_menu_misc(Quadrant input_quadrant);
+void select_menu_draw(Quadrant input_quadrant);
+void select_menu_color(Quadrant input_quadrant, bool use_key);
+
 void input_menu(
     float circle_magnitude,
     circlePosition last_circle,
-    float last_circle_magnitude
+    float last_circle_magnitude,
+    bool use_key
 ) {
     if (circle_magnitude > 0.1) {
         if (state_cache.current_menu == MENU_NONE)
@@ -30,7 +36,7 @@ void input_menu(
                     select_menu_draw(input_quadrant);
                     break;
                 case MENU_COLOR:
-                    select_menu_color(input_quadrant);
+                    select_menu_color(input_quadrant, use_key);
                 case MENU_NONE:
                     // Should be impossible
                     break;
@@ -101,7 +107,7 @@ void select_menu_draw(Quadrant input_quadrant) {
     }
 }
 
-void select_menu_color(Quadrant input_quadrant) {
+void select_menu_color(Quadrant input_quadrant, bool use_key) {
     switch (input_quadrant) {
         case QUADRANT_UP:
             state_cache.current_tool = TOOL_SAMPLE;
@@ -114,6 +120,11 @@ void select_menu_color(Quadrant input_quadrant) {
             break;
         case QUADRANT_LEFT:
             // Add color / Remove color
+            if (!use_key) {
+                state_cache.current_tool = TOOL_COLOR_ADD;
+            } else {
+                state_cache.current_tool = TOOL_COLOR_REMOVE;
+            }
             break;
         case QUADRANT_BOUNDARY:
             // Should be impossible

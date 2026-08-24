@@ -13,7 +13,8 @@ bool input() {
 
     if (keys & KEY_START) return true;
     bool last_use_tool = state_cache.input.last_use_tool;
-    bool use_tool = (keys & (KEY_L | KEY_R)) && !in_menu;
+    bool use_key = keys & (KEY_L | KEY_R);
+    bool use_tool = use_key && !in_menu;
     state_cache.input.last_use_tool = use_tool;
 
     // Drag delta
@@ -44,7 +45,7 @@ bool input() {
     float last_circle_magnitude = get_circle_magnitude(last_circle);
     state_cache.input.last_circle = current_circle;
 
-    input_menu(circle_magnitude, last_circle, last_circle_magnitude);
+    input_menu(circle_magnitude, last_circle, last_circle_magnitude, use_key);
     input_tools(
         use_tool, last_use_tool,
         current_touch, last_touch,
@@ -80,17 +81,23 @@ void render() {
 
     switch (state_cache.current_tool) {
         case TOOL_ZOOM:
-	        printf("\x1b[2;0HTool: Zoom  ");
+	        printf("\x1b[2;0HTool: Zoom        ");
 	        break;
 	    case TOOL_DRAW:
-	        printf("\x1b[2;0HTool: Draw  ");
+	        printf("\x1b[2;0HTool: Draw        ");
 	        break;
 	    case TOOL_LINE:
-	        printf("\x1b[2;0HTool: Line  ");
+	        printf("\x1b[2;0HTool: Line        ");
 	        break;
 	    case TOOL_SAMPLE:
-	        printf("\x1b[2;0HTool: Sample");
+	        printf("\x1b[2;0HTool: Sample      ");
 	        break;
+   	    case TOOL_COLOR_ADD:
+   	        printf("\x1b[2;0HTool: Add Color   ");
+   	        break;
+ 	    case TOOL_COLOR_REMOVE:
+ 	        printf("\x1b[2;0HTool: Remove Color");
+ 	        break;
 	}
     printf(
         "\x1b[3;0HUndo: %hhu [ %hhu ] %hhu      ",

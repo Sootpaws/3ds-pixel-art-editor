@@ -14,14 +14,10 @@ typedef enum {
 void input_menu(
     float circle_magnitude,
     circlePosition last_circle,
-    float last_circle_magnitude
+    float last_circle_magnitude,
+    bool use_key
 );
 
 void render_menu(Framebuffer fb);
-
-void select_menu_main(Quadrant input_quadrant);
-void select_menu_misc(Quadrant input_quadrant);
-void select_menu_draw(Quadrant input_quadrant);
-void select_menu_color(Quadrant input_quadrant);
 
 #endif
