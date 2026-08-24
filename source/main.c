@@ -75,8 +75,18 @@ void render() {
         }
     }
 
-    // render_image(lower_fb);
-    render_colors(lower_fb);
+    switch (state_cache.current_tool) {
+        case TOOL_ZOOM:
+        case TOOL_DRAW:
+        case TOOL_LINE:
+        case TOOL_SAMPLE:
+            render_image(lower_fb);
+            break;
+        case TOOL_COLOR_ADD:
+        case TOOL_COLOR_REMOVE:
+            render_colors(lower_fb);
+            break;
+    }
     render_menu(lower_fb);
 
     switch (state_cache.current_tool) {
