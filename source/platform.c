@@ -164,7 +164,11 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
     if (keys[SDL_SCANCODE_S]) buttons |= KEY_B;
     if (keys[SDL_SCANCODE_W]) buttons |= KEY_X;
     if (keys[SDL_SCANCODE_A]) buttons |= KEY_Y;
-    if (keys[SDL_SCANCODE_E]) buttons |= KEY_R;
+    if (
+        keys[SDL_SCANCODE_E] ||
+        keys[SDL_SCANCODE_LSHIFT] ||
+        keys[SDL_SCANCODE_RSHIFT]
+    ) buttons |= KEY_R;
     if (keys[SDL_SCANCODE_ESCAPE]) buttons |= KEY_START;
 
     return buttons;
