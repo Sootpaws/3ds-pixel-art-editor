@@ -17,6 +17,8 @@ typedef struct {
 /// Framebuffer data
 typedef struct {
     u16 width;
+    u16 pitch;
+    u16 offset;
     FramebufferPixel* buffer;
 } Framebuffer;
 

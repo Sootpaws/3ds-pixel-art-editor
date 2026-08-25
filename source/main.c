@@ -61,9 +61,13 @@ void render() {
     Framebuffer upper_fb;
     upper_fb.buffer = (FramebufferPixel*)get_framebuffer_top();
     upper_fb.width = SCREEN_TOP_WIDTH;
+    upper_fb.pitch = SCREEN_TOP_WIDTH;
+    upper_fb.offset = 0;
     Framebuffer lower_fb;
     lower_fb.buffer = (FramebufferPixel*)get_framebuffer_bottom();
     lower_fb.width = SCREEN_BOTTOM_WIDTH;
+    lower_fb.pitch = SCREEN_BOTTOM_WIDTH;
+    lower_fb.offset = 0;
 
     // Clear screen
     for (u16 x = 0; x < upper_fb.width; x++) {

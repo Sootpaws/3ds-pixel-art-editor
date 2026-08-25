@@ -25,7 +25,7 @@ u8* get_framebuffer_bottom() {
 }
 
 FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
-    return &self.buffer[(SCREEN_HEIGHT - 1 - y) + x * SCREEN_HEIGHT];
+    return &self.buffer[(SCREEN_HEIGHT - 1 - y) + (x + self.offset) * SCREEN_HEIGHT];
 }
 
 void end_frame() {
@@ -98,7 +98,7 @@ u8* get_framebuffer_bottom() {
 }
 
 FramebufferPixel* Framebuffer_get_pixel(Framebuffer self, u16 x, u16 y) {
-    return &self.buffer[x + y * self.width];
+    return &self.buffer[self.offset + x + y * self.pitch];
 }
 
 void end_frame() {
