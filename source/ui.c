@@ -49,6 +49,7 @@ void input_menu(
 void select_menu_main(Quadrant input_quadrant) {
     switch (input_quadrant) {
         case QUADRANT_UP:
+            // / Layers
             state_cache.current_menu = MENU_MISC;
             break;
         case QUADRANT_RIGHT:
@@ -76,7 +77,7 @@ void select_menu_misc(Quadrant input_quadrant) {
             redo();
             break;
         case QUADRANT_DOWN:
-            // ???
+            // Save / Export
             break;
         case QUADRANT_LEFT:
             undo();
@@ -110,18 +111,25 @@ void select_menu_draw(Quadrant input_quadrant) {
 void select_menu_color(Quadrant input_quadrant, bool use_key) {
     switch (input_quadrant) {
         case QUADRANT_UP:
-            state_cache.current_tool = TOOL_SAMPLE;
+            if (!use_key) {
+                state_cache.current_tool = TOOL_SAMPLE;
+            } else {
+                // state_cache.current_tool = TOOL_COLOR_SLIDE;
+            }
             break;
         case QUADRANT_RIGHT:
-            // Edit color / Move color
             if (!use_key) {
                 state_cache.current_tool = TOOL_COLOR_EDIT;
             } else {
-                state_cache.current_tool = TOOL_COLOR_MOVE;
+                // state_cache.current_tool = TOOL_COLOR_COPY;
             }
             break;
         case QUADRANT_DOWN:
-            state_cache.current_tool = TOOL_COLOR_SELECT;
+            if (!use_key) {
+                state_cache.current_tool = TOOL_COLOR_SELECT;
+            } else {
+                state_cache.current_tool = TOOL_COLOR_MOVE;
+            }
             break;
         case QUADRANT_LEFT:
             if (!use_key) {
@@ -144,18 +152,15 @@ void select_menu_color(Quadrant input_quadrant, bool use_key) {
 
 /*
     Layers:
+        Select up / Move up
+        Toggle hidden / Toggle locked
+        Select down / Move down
+        Merge down / Delete
+
         Scale current layer
-        Toggle hidden
-        Toggle locked
-        Move up/down
-        Delete
-        Merge down
 
     Top screen info:
-        Battery level
         Current tool
-        Current color
-        Undo/redo state
 */
 
 void render_menu(Framebuffer fb) {
