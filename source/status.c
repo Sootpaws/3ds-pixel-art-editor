@@ -1,3 +1,4 @@
+#include "icon.h"
 #include "state.h"
 
 void render_battery(Framebuffer fb, u16 x, u16 y);
@@ -14,6 +15,11 @@ void render_info(Framebuffer fb) {
     }
     render_battery(fb, SCREEN_TOP_WIDTH - 32 + 3, 4);
     render_undo(fb, SCREEN_TOP_WIDTH - 32 + 4, 4 + 8 * 2 + 4);
+    render_icon(
+        fb, SCREEN_TOP_WIDTH - 32,
+        4 + 8 * 2 + 4 + 7 * 2 * 3 + 4,
+        icon_tool[state_cache.current_tool]
+    );
 }
 
 void render_battery(Framebuffer fb, u16 x, u16 y) {
