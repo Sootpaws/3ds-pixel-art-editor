@@ -68,6 +68,10 @@ void render() {
     lower_fb.width = SCREEN_BOTTOM_WIDTH;
     lower_fb.pitch = SCREEN_BOTTOM_WIDTH;
     lower_fb.offset = 0;
+    // Limited framebuffers for top screen sections
+    Framebuffer upper_middle_fb = upper_fb;
+    upper_middle_fb.width = SCREEN_HEIGHT;
+    upper_middle_fb.offset = 80;
 
     // Clear screen
     for (u16 x = 0; x < upper_fb.width; x++) {
@@ -92,12 +96,14 @@ void render() {
         case TOOL_DRAW:
         case TOOL_LINE:
         case TOOL_SAMPLE:
+            render_colors(upper_fb);
             render_image(lower_fb);
             break;
         case TOOL_COLOR_MOVE:
         case TOOL_COLOR_SELECT:
         case TOOL_COLOR_ADD:
         case TOOL_COLOR_REMOVE:
+            render_image(upper_middle_fb);
             render_colors(lower_fb);
             break;
         case TOOL_COLOR_EDIT:
