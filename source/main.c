@@ -151,6 +151,7 @@ void render() {
         "\x1b[4;0HColor: %hu %hhu %hhu %hhu          ", state_cache.current_color,
         c->as.present.r, c->as.present.g, c->as.present.b
     );
+    printf("\x1b[5;0HBattery: %hhu  ", battery_level());
 }
 
 int main(int argc, char** argv) {

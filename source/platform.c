@@ -6,6 +6,7 @@
 
 void platform_setup() {
 	gfxInitDefault();
+	mcuHwcInit();
 }
 
 void platform_exit() {
@@ -39,6 +40,12 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
     hidTouchRead(touch);
     hidCircleRead(circle);
     return hidKeysHeld();
+}
+
+u8 battery_level() {
+    u8 level;
+    MCUHWC_GetBatteryLevel(&level);
+    return level;
 }
 
 // Compiling for a "normal" machine
@@ -171,6 +178,12 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
     if (keys[SDL_SCANCODE_ESCAPE]) buttons |= KEY_START;
 
     return buttons;
+}
+
+u8 battery_level() {
+    int level;
+    SDL_GetPowerInfo(NULL, &level);
+    return level;
 }
 
 #endif
