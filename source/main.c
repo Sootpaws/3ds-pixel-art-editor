@@ -56,7 +56,30 @@ bool input() {
     return false;
 }
 
-void render_undo_state(Framebuffer fb, u16 x, u16 y) {
+void render_battery(Framebuffer fb, u16 x, u16 y) {
+    u8 level = battery_level();
+    for (u8 i = 0; i < 100; i++) {
+        u8 rx = 12 - i / 8;
+        u8 ry = 7 - i % 8;
+        if (rx == 0) ry -= 2;
+        for (u8 px = 0; px < 2; px++) {
+            for (u8 py = 0; py < 2; py++) {
+                FramebufferPixel* pixel = Framebuffer_get_pixel(
+                    fb, x + rx * 2 + px, y + ry * 2 + py
+                );
+                u8 c = 0;
+                if (i + 1 <= level) {
+                    c = 0xff;
+                }
+                pixel->r = c;
+                pixel->g = c;
+                pixel->b = c;
+            }
+        }
+    }
+}
+
+void render_undo(Framebuffer fb, u16 x, u16 y) {
     u8 current = (state_cache.undo.current + 64 - state_cache.undo.start) % 64;
     u8 end = (state_cache.undo.end + 64 - state_cache.undo.start) % 64;
     for (u8 i = 0; i < 63; i++) {
@@ -69,10 +92,10 @@ void render_undo_state(Framebuffer fb, u16 x, u16 y) {
         if (i / 9 % 2 == 0) {
             rx = 7 - rx;
         }
-        for (u8 px = 0; px < 4; px++) {
-            for (u8 py = 0; py < 4; py++) {
+        for (u8 px = 0; px < 3; px++) {
+            for (u8 py = 0; py < 3; py++) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
-                    fb, x + rx * 4 + px, y + ry * 4 + py
+                    fb, x + rx * 3 + px, y + ry * 3 + py
                 );
                 u8 c = 0;
                 if (62 - i < current) {
@@ -99,7 +122,8 @@ void render_info(Framebuffer fb) {
             pixel->b = 0xa0;
         }
     }
-    render_undo_state(fb, SCREEN_TOP_WIDTH - 32, 0);
+    render_battery(fb, SCREEN_TOP_WIDTH - 32 + 3, 4);
+    render_undo(fb, SCREEN_TOP_WIDTH - 32 + 4, 4 + 8 * 2 + 4);
 }
 
 void render() {
@@ -187,12 +211,6 @@ void render() {
  	        printf("\x1b[2;0HTool: Remove Color");
  	        break;
 	}
-    ColorEntry* c = &state_save.colors.table[state_cache.current_color];
-    printf(
-        "\x1b[4;0HColor: %hu %hhu %hhu %hhu          ", state_cache.current_color,
-        c->as.present.r, c->as.present.g, c->as.present.b
-    );
-    printf("\x1b[5;0HBattery: %hhu  ", battery_level());
 }
 
 int main(int argc, char** argv) {
