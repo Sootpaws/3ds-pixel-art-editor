@@ -56,6 +56,52 @@ bool input() {
     return false;
 }
 
+void render_undo_state(Framebuffer fb, u16 x, u16 y) {
+    u8 current = (state_cache.undo.current + 64 - state_cache.undo.start) % 64;
+    u8 end = (state_cache.undo.end + 64 - state_cache.undo.start) % 64;
+    for (u8 i = 0; i < 63; i++) {
+        u8 rx = i % 9;
+        u8 ry = i / 9 * 2;
+        if (rx == 8) {
+            rx -= 1;
+            ry += 1;
+        }
+        if (i / 9 % 2 == 0) {
+            rx = 7 - rx;
+        }
+        for (u8 px = 0; px < 4; px++) {
+            for (u8 py = 0; py < 4; py++) {
+                FramebufferPixel* pixel = Framebuffer_get_pixel(
+                    fb, x + rx * 4 + px, y + ry * 4 + py
+                );
+                u8 c = 0;
+                if (62 - i < current) {
+                    c = 0x80;
+                } else if (62 - i == current) {
+                    c = 0xff;
+                } else if (62 - i <= end) {
+                    c = 0xc0;
+                }
+                pixel->r = c;
+                pixel->g = c;
+                pixel->b = c;
+            }
+        }
+    }
+}
+
+void render_info(Framebuffer fb) {
+    for (u16 x = SCREEN_TOP_WIDTH - 32; x < SCREEN_TOP_WIDTH; x++) {
+        for (u16 y = 0; y < SCREEN_HEIGHT; y++) {
+            FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
+            pixel->r = 0xa0;
+            pixel->g = 0xa0;
+            pixel->b = 0xa0;
+        }
+    }
+    render_undo_state(fb, SCREEN_TOP_WIDTH - 32, 0);
+}
+
 void render() {
     // Get framebuffers for this frame
     Framebuffer upper_fb;
@@ -69,9 +115,9 @@ void render() {
     lower_fb.pitch = SCREEN_BOTTOM_WIDTH;
     lower_fb.offset = 0;
     // Limited framebuffers for top screen sections
-    Framebuffer upper_middle_fb = upper_fb;
-    upper_middle_fb.width = SCREEN_HEIGHT;
-    upper_middle_fb.offset = 80;
+    Framebuffer upper_fb_image = upper_fb;
+    upper_fb_image.width = SCREEN_HEIGHT;
+    upper_fb_image.offset = 32 * 4;
 
     // Clear screen
     for (u16 x = 0; x < upper_fb.width; x++) {
@@ -91,6 +137,7 @@ void render() {
         }
     }
 
+    render_info(upper_fb);
     switch (state_cache.current_tool) {
         case TOOL_ZOOM:
         case TOOL_DRAW:
@@ -103,7 +150,7 @@ void render() {
         case TOOL_COLOR_SELECT:
         case TOOL_COLOR_ADD:
         case TOOL_COLOR_REMOVE:
-            render_image(upper_middle_fb);
+            render_image(upper_fb_image);
             render_colors(lower_fb);
             break;
         case TOOL_COLOR_EDIT:
@@ -140,12 +187,6 @@ void render() {
  	        printf("\x1b[2;0HTool: Remove Color");
  	        break;
 	}
-    printf(
-        "\x1b[3;0HUndo: %hhu [ %hhu ] %hhu      ",
-        state_cache.undo.start,
-        state_cache.undo.current,
-        state_cache.undo.end
-    );
     ColorEntry* c = &state_save.colors.table[state_cache.current_color];
     printf(
         "\x1b[4;0HColor: %hu %hhu %hhu %hhu          ", state_cache.current_color,
