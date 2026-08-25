@@ -13,6 +13,7 @@ void render_colors(Framebuffer fb) {
         }
         u16 start_x = entry->display_index % COLORS_PER_ROW * COLOR_SIZE;
         u16 start_y = entry->display_index / COLORS_PER_ROW * COLOR_SIZE;
+        bool active = state_cache.current_color == i;
         for (u8 x = 0; x < COLOR_SIZE; x++) {
             for (u8 y = 0; y < COLOR_SIZE; y++) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
@@ -25,9 +26,15 @@ void render_colors(Framebuffer fb) {
                     x < BORDER_MAIN_END || y < BORDER_MAIN_END ||
                     x >= BORDER_MAIN_START || y >= BORDER_MAIN_START
                 ) {
-                    r = 0xa0;
-                    g = 0xa0;
-                    b = 0xa0;
+                    if (active) {
+                        r = 0xff;
+                        g = 0xff;
+                        b = 0xff;
+                    } else {
+                        r = 0xa0;
+                        g = 0xa0;
+                        b = 0xa0;
+                    }
                 } else if (
                     x < COLOR_BORDER || y < COLOR_BORDER ||
                     x >= BORDER_FRAME_START || y >= BORDER_FRAME_START
