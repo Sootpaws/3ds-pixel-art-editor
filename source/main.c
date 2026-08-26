@@ -1,5 +1,4 @@
 #include <math.h>
-#include <stdio.h>
 #include "colors.h"
 #include "composite.h"
 #include "state.h"
@@ -114,41 +113,10 @@ void render() {
             break;
     }
     render_menu(lower_fb);
-
-    switch (state_cache.current_tool) {
-        case TOOL_ZOOM:
-	        printf("\x1b[2;0HTool: Zoom        ");
-	        break;
-	    case TOOL_DRAW:
-	        printf("\x1b[2;0HTool: Draw        ");
-	        break;
-	    case TOOL_LINE:
-	        printf("\x1b[2;0HTool: Line        ");
-	        break;
-	    case TOOL_SAMPLE:
-	        printf("\x1b[2;0HTool: Sample      ");
-	        break;
-	    case TOOL_COLOR_EDIT:
-	        printf("\x1b[2;0HTool: Edit Color  ");
-	        break;
-	    case TOOL_COLOR_MOVE:
-	        printf("\x1b[2;0HTool: Move Color  ");
-	        break;
-   	    case TOOL_COLOR_SELECT:
-   	        printf("\x1b[2;0HTool: Select Color");
-   	        break;
-   	    case TOOL_COLOR_ADD:
-   	        printf("\x1b[2;0HTool: Add Color   ");
-   	        break;
- 	    case TOOL_COLOR_REMOVE:
- 	        printf("\x1b[2;0HTool: Remove Color");
- 	        break;
-	}
 }
 
 int main(int argc, char** argv) {
     platform_setup();
-	printf("\x1b[2J");
 	initialize();
 
 	// Main loop
