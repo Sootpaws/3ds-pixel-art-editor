@@ -294,8 +294,8 @@ void UndoEntry_free(UndoEntry entry) {
             PixelChange_free(entry.as.pixels.changed);
             break;
         case ACTION_COLOR_ALLOC:
-            break;
         case ACTION_COLOR_MOVE:
+        case ACTION_COLOR_EDIT:
             break;
     }
 }

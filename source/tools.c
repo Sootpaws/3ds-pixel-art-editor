@@ -89,16 +89,6 @@ void input_tools(
                 }
             }
             break;
-        case TOOL_COLOR_MOVE:
-            if (!touch_active && last_touch_active) {
-                s16 start_index = color_position(
-                    state_cache.input.drag_start.px,
-                    state_cache.input.drag_start.py
-                );
-                s16 end_index = color_position(last_touch.px, last_touch.py);
-                move_color(start_index, end_index, false);
-            }
-            break;
         case TOOL_COLOR_SELECT:
             if (touch_active && !last_touch_active) {
                 u16 index = color_at_display(
@@ -107,6 +97,16 @@ void input_tools(
                 if (index == 0 || state_save.colors.table[index].display_index != 0) {
                     state_cache.current_color = index;
                 }
+            }
+            break;
+        case TOOL_COLOR_MOVE:
+            if (!touch_active && last_touch_active) {
+                s16 start_index = color_position(
+                    state_cache.input.drag_start.px,
+                    state_cache.input.drag_start.py
+                );
+                s16 end_index = color_position(last_touch.px, last_touch.py);
+                move_color(start_index, end_index, false);
             }
             break;
         case TOOL_COLOR_ADD:
