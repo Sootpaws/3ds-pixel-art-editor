@@ -119,6 +119,9 @@ void undo() {
                 entry.as.color_move.slide
             );
             break;
+        case ACTION_COLOR_EDIT:
+            state_save.colors.table[entry.as.color_edit.index].as.present.color =
+                entry.as.color_edit.old_color;
     }
 }
 
@@ -159,6 +162,9 @@ void redo() {
                 entry.as.color_move.slide
             );
             break;
+        case ACTION_COLOR_EDIT:
+            state_save.colors.table[entry.as.color_edit.index].as.present.color =
+                entry.as.color_edit.new_color;
     }
     // Advance history
     state_cache.undo.current = NEXT(state_cache.undo.current);
@@ -248,6 +254,20 @@ void move_color(u16 start_index, u16 end_index, bool slide) {
     entry->as.color_move.end_index = end_index;
     entry->as.color_move.slide = slide;
     ColorEntry_move(start_index, end_index, slide);
+}
+
+void edit_color_start(u16 index) {
+    UndoEntry* entry = UndoEntry_alloc();
+    entry->action = ACTION_COLOR_EDIT;
+    entry->as.color_edit.index = index;
+    entry->as.color_edit.old_color = state_save.colors.table[index].as.present.color;
+}
+
+void edit_color_end() {
+    UndoEntry* entry = &state_cache.undo.buffer[state_cache.undo.current];
+    entry->as.color_edit.new_color =
+        state_save.colors.table[entry->as.color_edit.index].as.present.color;
+    end_action();
 }
 
 // This does not handle entry 0!

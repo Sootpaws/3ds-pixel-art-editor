@@ -12,6 +12,7 @@ typedef enum {
     TOOL_SAMPLE,
     TOOL_COLOR_SLIDE,
     TOOL_COLOR_EDIT,
+    TOOL_COLOR_COPY,
     TOOL_COLOR_MOVE,
     TOOL_COLOR_SELECT,
     TOOL_COLOR_ADD,
@@ -31,6 +32,7 @@ typedef enum {
     ACTION_PIXELS,
     ACTION_COLOR_ALLOC,
     ACTION_COLOR_MOVE,
+    ACTION_COLOR_EDIT,
 } ActionType;
 
 typedef struct {
@@ -50,6 +52,11 @@ typedef struct {
             u16 end_index;
             bool slide;
         } color_move;
+        struct {
+            u16 index;
+            Color old_color;
+            Color new_color;
+        } color_edit;
     } as;
 } UndoEntry;
 
@@ -136,6 +143,8 @@ void set_pixel(u16 x, u16 y);
 void add_color(u16 display_index);
 void remove_color(u16 display_index);
 void move_color(u16 start_index, u16 end_index, bool slide);
+void edit_color_start(u16 index);
+void edit_color_end();
 u16 color_at_display(u16 display_index);
 
 #endif

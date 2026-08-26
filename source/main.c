@@ -102,6 +102,7 @@ void render() {
             render_image(lower_fb);
             break;
         case TOOL_COLOR_SLIDE:
+        case TOOL_COLOR_COPY:
         case TOOL_COLOR_MOVE:
         case TOOL_COLOR_SELECT:
         case TOOL_COLOR_ADD:

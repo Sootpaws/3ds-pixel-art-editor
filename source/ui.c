@@ -121,7 +121,7 @@ void select_menu_color(Quadrant input_quadrant, bool use_key) {
             if (!use_key) {
                 state_cache.current_tool = TOOL_COLOR_EDIT;
             } else {
-                // state_cache.current_tool = TOOL_COLOR_COPY;
+                state_cache.current_tool = TOOL_COLOR_COPY;
             }
             break;
         case QUADRANT_DOWN:

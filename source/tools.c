@@ -67,6 +67,28 @@ void input_tools(
                 move_color(start_index, end_index, true);
             }
             break;
+        case TOOL_COLOR_COPY:
+            if (touch_active && !last_touch_active) {
+                u16 index = color_at_display(
+                    color_position(current_touch.px, current_touch.py)
+                );
+                if (index != 0) {
+                    Color new_color = state_save.colors.table[
+                        state_cache.current_color
+                    ].as.present.color;
+                    Color* modified_color = &state_save.colors.table[index].as.present.color;
+                    if (
+                        modified_color->r != new_color.r ||
+                        modified_color->g != new_color.g ||
+                        modified_color->b != new_color.b
+                    ) {
+                        edit_color_start(index);
+                        *modified_color = new_color;
+                        edit_color_end();
+                    }
+                }
+            }
+            break;
         case TOOL_COLOR_MOVE:
             if (!touch_active && last_touch_active) {
                 s16 start_index = color_position(
