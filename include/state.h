@@ -10,6 +10,7 @@ typedef enum {
     TOOL_DRAW,
     TOOL_LINE,
     TOOL_SAMPLE,
+    TOOL_COLOR_SLIDE,
     TOOL_COLOR_EDIT,
     TOOL_COLOR_MOVE,
     TOOL_COLOR_SELECT,
@@ -49,6 +50,7 @@ typedef struct {
         struct {
             u16 start_index;
             u16 end_index;
+            bool slide;
         } color_move;
     } as;
 } UndoEntry;
@@ -137,7 +139,7 @@ void end_action();
 void set_pixel(u16 x, u16 y);
 void add_color(u16 display_index);
 void remove_color(u16 display_index);
-void move_color(u16 start_index, u16 end_index);
+void move_color(u16 start_index, u16 end_index, bool slide);
 u16 color_at_display(u16 display_index);
 
 #endif

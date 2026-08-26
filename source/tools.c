@@ -57,6 +57,16 @@ void input_tools(
                 }
             }
             break;
+        case TOOL_COLOR_SLIDE:
+            if (!touch_active && last_touch_active) {
+                s16 start_index = color_position(
+                    state_cache.input.drag_start.px,
+                    state_cache.input.drag_start.py
+                );
+                s16 end_index = color_position(last_touch.px, last_touch.py);
+                move_color(start_index, end_index, true);
+            }
+            break;
         case TOOL_COLOR_MOVE:
             if (!touch_active && last_touch_active) {
                 s16 start_index = color_position(
@@ -64,7 +74,7 @@ void input_tools(
                     state_cache.input.drag_start.py
                 );
                 s16 end_index = color_position(last_touch.px, last_touch.py);
-                move_color(start_index, end_index);
+                move_color(start_index, end_index, false);
             }
             break;
         case TOOL_COLOR_SELECT:

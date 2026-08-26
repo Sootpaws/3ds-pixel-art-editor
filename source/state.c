@@ -6,7 +6,7 @@ UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);
 void PixelChange_free(PixelChange* change);
 void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b);
-void ColorEntry_move(u16 start_index, u16 end_index);
+void ColorEntry_move(u16 start_index, u16 end_index, bool slide);
 void ColorEntry_free(u16 index);
 
 StateSave state_save;
@@ -117,7 +117,8 @@ void undo() {
         case ACTION_COLOR_MOVE:
             ColorEntry_move(
                 entry.as.color_move.end_index,
-                entry.as.color_move.start_index
+                entry.as.color_move.start_index,
+                entry.as.color_move.slide
             );
             break;
     }
@@ -158,7 +159,8 @@ void redo() {
         case ACTION_COLOR_MOVE:
             ColorEntry_move(
                 entry.as.color_move.start_index,
-                entry.as.color_move.end_index
+                entry.as.color_move.end_index,
+                entry.as.color_move.slide
             );
             break;
     }
@@ -244,14 +246,15 @@ void remove_color(u16 display_index) {
     ColorEntry_free(index);
 }
 
-void move_color(u16 start_index, u16 end_index) {
+void move_color(u16 start_index, u16 end_index, bool slide) {
     if (start_index == 0 || end_index == 0) return;
     UndoEntry* entry = UndoEntry_alloc();
     end_action();
     entry->action = ACTION_COLOR_MOVE;
     entry->as.color_move.start_index = start_index;
     entry->as.color_move.end_index = end_index;
-    ColorEntry_move(start_index, end_index);
+    entry->as.color_move.slide = slide;
+    ColorEntry_move(start_index, end_index, slide);
 }
 
 // This does not handle entry 0!
@@ -310,7 +313,7 @@ void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b) {
     state_save.colors.table[index].as.present.b = b;
 }
 
-void ColorEntry_move(u16 start_index, u16 end_index) {
+void ColorEntry_move(u16 start_index, u16 end_index, bool slide) {
     u16 start_data = color_at_display(start_index);
     u16 end_data = color_at_display(end_index);
     state_save.colors.table[start_data].display_index = end_index;

@@ -114,7 +114,7 @@ void select_menu_color(Quadrant input_quadrant, bool use_key) {
             if (!use_key) {
                 state_cache.current_tool = TOOL_SAMPLE;
             } else {
-                // state_cache.current_tool = TOOL_COLOR_SLIDE;
+                state_cache.current_tool = TOOL_COLOR_SLIDE;
             }
             break;
         case QUADRANT_RIGHT:
