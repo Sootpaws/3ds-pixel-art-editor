@@ -6,13 +6,14 @@
 #define BORDER_MAIN_START (BORDER_FRAME_START + 1)
 
 void render_colors(Framebuffer fb) {
+    u16 colors_per_row = fb.width / COLOR_SIZE;
     for (u16 i = 0; i < state_save.colors.size; i++) {
         ColorEntry* entry = &state_save.colors.table[i];
         if (i > 0 && entry->display_index == 0) {
             continue;
         }
-        u16 start_x = entry->display_index % COLORS_PER_ROW * COLOR_SIZE;
-        u16 start_y = entry->display_index / COLORS_PER_ROW * COLOR_SIZE;
+        u16 start_x = entry->display_index % colors_per_row * COLOR_SIZE;
+        u16 start_y = entry->display_index / colors_per_row * COLOR_SIZE;
         bool active = state_cache.current_color == i;
         for (u8 x = 0; x < COLOR_SIZE; x++) {
             for (u8 y = 0; y < COLOR_SIZE; y++) {

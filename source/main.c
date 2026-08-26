@@ -69,6 +69,8 @@ void render() {
     lower_fb.pitch = SCREEN_BOTTOM_WIDTH;
     lower_fb.offset = 0;
     // Limited framebuffers for top screen sections
+    Framebuffer upper_fb_side = upper_fb;
+    upper_fb_side.width = 128;
     Framebuffer upper_fb_image = upper_fb;
     upper_fb_image.width = SCREEN_HEIGHT;
     upper_fb_image.offset = 32 * 4;
@@ -110,6 +112,8 @@ void render() {
             render_colors(lower_fb);
             break;
         case TOOL_COLOR_EDIT:
+            render_colors(upper_fb_side);
+            render_image(upper_fb_image);
             break;
     }
     render_menu(lower_fb);
