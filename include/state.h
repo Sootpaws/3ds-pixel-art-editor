@@ -42,9 +42,7 @@ typedef struct {
         } pixels;
         struct {
             bool is_free;
-            u8 r;
-            u8 g;
-            u8 b;
+            Color color;
             u16 index;
         } color_alloc;
         struct {
@@ -59,9 +57,7 @@ typedef struct {
     u16 display_index;
     union {
         struct {
-            u8 r;
-            u8 g;
-            u8 b;
+            Color color;
         } present;
         struct {
             u16 next_free;

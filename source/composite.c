@@ -48,9 +48,9 @@ void render_image(Framebuffer fb) {
                             u16 y = fy + py;
                             if (y >= SCREEN_HEIGHT) continue;
                             FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
-                            pixel->r = c->as.present.r;
-                            pixel->g = c->as.present.g;
-                            pixel->b = c->as.present.b;
+                            pixel->r = c->as.present.color.r;
+                            pixel->g = c->as.present.color.g;
+                            pixel->b = c->as.present.color.b;
                         }
                     }
                 }

@@ -19,37 +19,33 @@ void render_colors(Framebuffer fb) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
                     fb, x + start_x, y + start_y
                 );
-                u8 r;
-                u8 g;
-                u8 b;
+                Color color;
                 if (
                     x < BORDER_MAIN_END || y < BORDER_MAIN_END ||
                     x >= BORDER_MAIN_START || y >= BORDER_MAIN_START
                 ) {
                     if (active) {
-                        r = 0xff;
-                        g = 0xff;
-                        b = 0xff;
+                        color.r = 0xff;
+                        color.g = 0xff;
+                        color.b = 0xff;
                     } else {
-                        r = 0xa0;
-                        g = 0xa0;
-                        b = 0xa0;
+                        color.r = 0xa0;
+                        color.g = 0xa0;
+                        color.b = 0xa0;
                     }
                 } else if (
                     x < COLOR_BORDER || y < COLOR_BORDER ||
                     x >= BORDER_FRAME_START || y >= BORDER_FRAME_START
                 ) {
-                    r = 0x00;
-                    g = 0x00;
-                    b = 0x00;
+                    color.r = 0x00;
+                    color.g = 0x00;
+                    color.b = 0x00;
                 } else {
-                    r = entry->as.present.r;
-                    g = entry->as.present.g;
-                    b = entry->as.present.b;
+                    color = entry->as.present.color;
                 }
-                pixel->r = r;
-                pixel->g = g;
-                pixel->b = b;
+                pixel->r = color.r;
+                pixel->g = color.g;
+                pixel->b = color.b;
             }
         }
     }

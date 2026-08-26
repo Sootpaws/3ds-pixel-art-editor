@@ -7,6 +7,12 @@
 #define SCREEN_BOTTOM_WIDTH 320
 #define SCREEN_HEIGHT 240
 
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+} Color;
+
 /// A pixel of a BGR8 framebuffer
 typedef struct {
     u8 b;

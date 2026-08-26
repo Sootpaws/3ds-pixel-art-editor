@@ -5,7 +5,7 @@
 UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);
 void PixelChange_free(PixelChange* change);
-void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b);
+void ColorEntry_alloc(u16 display_index, Color color);
 void ColorEntry_move(u16 start_index, u16 end_index, bool slide);
 void ColorEntry_free(u16 index);
 
@@ -33,25 +33,25 @@ void initialize() {
         ColorEntry_free(i);
     }
     state_save.colors.table[0].display_index = 0;
-    state_save.colors.table[0].as.present.r = 0;
-    state_save.colors.table[0].as.present.g = 0;
-    state_save.colors.table[0].as.present.b = 0;
+    state_save.colors.table[0].as.present.color.r = 0;
+    state_save.colors.table[0].as.present.color.g = 0;
+    state_save.colors.table[0].as.present.color.b = 0;
     state_save.colors.table[1].display_index = 1;
-    state_save.colors.table[1].as.present.r = 0xff;
-    state_save.colors.table[1].as.present.g = 0xff;
-    state_save.colors.table[1].as.present.b = 0xff;
+    state_save.colors.table[1].as.present.color.r = 0xff;
+    state_save.colors.table[1].as.present.color.g = 0xff;
+    state_save.colors.table[1].as.present.color.b = 0xff;
     state_save.colors.table[2].display_index = 2;
-    state_save.colors.table[2].as.present.r = 0xff;
-    state_save.colors.table[2].as.present.g = 0;
-    state_save.colors.table[2].as.present.b = 0;
+    state_save.colors.table[2].as.present.color.r = 0xff;
+    state_save.colors.table[2].as.present.color.g = 0;
+    state_save.colors.table[2].as.present.color.b = 0;
     state_save.colors.table[3].display_index = 3;
-    state_save.colors.table[3].as.present.r = 0;
-    state_save.colors.table[3].as.present.g = 0xff;
-    state_save.colors.table[3].as.present.b = 0;
+    state_save.colors.table[3].as.present.color.r = 0;
+    state_save.colors.table[3].as.present.color.g = 0xff;
+    state_save.colors.table[3].as.present.color.b = 0;
     state_save.colors.table[4].display_index = 4;
-    state_save.colors.table[4].as.present.r = 0;
-    state_save.colors.table[4].as.present.g = 0;
-    state_save.colors.table[4].as.present.b = 0xff;
+    state_save.colors.table[4].as.present.color.r = 0;
+    state_save.colors.table[4].as.present.color.g = 0;
+    state_save.colors.table[4].as.present.color.b = 0xff;
 
     state_cache.current_color = 0;
     state_cache.current_tool = TOOL_ZOOM;
@@ -106,9 +106,7 @@ void undo() {
             if (entry.as.color_alloc.is_free) {
                 ColorEntry_alloc(
                     entry.as.color_alloc.index,
-                    entry.as.color_alloc.r,
-                    entry.as.color_alloc.g,
-                    entry.as.color_alloc.b
+                    entry.as.color_alloc.color
                 );
             } else {
                 ColorEntry_free(color_at_display(entry.as.color_alloc.index));
@@ -150,9 +148,7 @@ void redo() {
             } else {
                 ColorEntry_alloc(
                     entry.as.color_alloc.index,
-                    entry.as.color_alloc.r,
-                    entry.as.color_alloc.g,
-                    entry.as.color_alloc.b
+                    entry.as.color_alloc.color
                 );
             }
             break;
@@ -210,18 +206,13 @@ void set_pixel(u16 x, u16 y) {
 void add_color(u16 display_index) {
     if (display_index == 0 || color_at_display(display_index) != 0) return;
     ColorEntry* current_color = &state_save.colors.table[state_cache.current_color];
-    u8 r = current_color->as.present.r;
-    u8 g = current_color->as.present.g;
-    u8 b = current_color->as.present.b;
     UndoEntry* entry = UndoEntry_alloc();
     end_action();
     entry->action = ACTION_COLOR_ALLOC;
     entry->as.color_alloc.is_free = false;
-    entry->as.color_alloc.r = r;
-    entry->as.color_alloc.g = g;
-    entry->as.color_alloc.b = b;
+    entry->as.color_alloc.color = current_color->as.present.color;
     entry->as.color_alloc.index = display_index;
-    ColorEntry_alloc(display_index, r, g, b);
+    ColorEntry_alloc(display_index, current_color->as.present.color);
 }
 
 void remove_color(u16 display_index) {
@@ -238,9 +229,7 @@ void remove_color(u16 display_index) {
     end_action();
     entry->action = ACTION_COLOR_ALLOC;
     entry->as.color_alloc.is_free = true;
-    entry->as.color_alloc.r = old_color->as.present.r;
-    entry->as.color_alloc.g = old_color->as.present.g;
-    entry->as.color_alloc.b = old_color->as.present.b;
+    entry->as.color_alloc.color = old_color->as.present.color;
     entry->as.color_alloc.index = display_index;
     if (state_cache.current_color == index) state_cache.current_color = 0;
     ColorEntry_free(index);
@@ -297,7 +286,7 @@ void PixelChange_free(PixelChange* change) {
     free(change);
 }
 
-void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b) {
+void ColorEntry_alloc(u16 display_index, Color color) {
     if (state_save.colors.first_free == 0) {
         state_save.colors.size += 8;
         state_save.colors.table = realloc(
@@ -312,9 +301,7 @@ void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b) {
     u16 index = state_save.colors.first_free;
     state_save.colors.first_free = state_save.colors.table[index].as.absent.next_free;
     state_save.colors.table[index].display_index = display_index;
-    state_save.colors.table[index].as.present.r = r;
-    state_save.colors.table[index].as.present.g = g;
-    state_save.colors.table[index].as.present.b = b;
+    state_save.colors.table[index].as.present.color = color;
 }
 
 void ColorEntry_move(u16 start_index, u16 end_index, bool slide) {
