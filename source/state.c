@@ -247,7 +247,11 @@ void remove_color(u16 display_index) {
 }
 
 void move_color(u16 start_index, u16 end_index, bool slide) {
-    if (start_index == 0 || end_index == 0) return;
+    if (
+        start_index == 0 ||
+        end_index == 0 ||
+        color_at_display(start_index) == 0
+    ) return;
     UndoEntry* entry = UndoEntry_alloc();
     end_action();
     entry->action = ACTION_COLOR_MOVE;
@@ -314,11 +318,26 @@ void ColorEntry_alloc(u16 display_index, u8 r, u8 g, u8 b) {
 }
 
 void ColorEntry_move(u16 start_index, u16 end_index, bool slide) {
-    u16 start_data = color_at_display(start_index);
-    u16 end_data = color_at_display(end_index);
-    state_save.colors.table[start_data].display_index = end_index;
-    if (end_data != 0) {
-        state_save.colors.table[end_data].display_index = start_index;
+    if (slide) {
+        s16 delta = end_index - start_index;
+        u16 max_display = 0;
+        for (u16 i = 0; i < state_save.colors.size; i++) {
+            u16 display = state_save.colors.table[i].display_index;
+            if (display > max_display) max_display = display;
+        }
+        for (u16 i = max_display; i >= start_index; i--) {
+            u16 index = color_at_display(i);
+            if (index != 0) {
+                state_save.colors.table[index].display_index += delta;
+            }
+        }
+    } else {
+        u16 start_data = color_at_display(start_index);
+        u16 end_data = color_at_display(end_index);
+        state_save.colors.table[start_data].display_index = end_index;
+        if (end_data != 0) {
+            state_save.colors.table[end_data].display_index = start_index;
+        }
     }
 }
 
