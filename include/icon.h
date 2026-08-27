@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-void render_icon(Framebuffer fb, u16 x, u16 y, u16* icon);
+void render_icon(Framebuffer fb, u16 x, u16 y, u32 (*icon)[32]);
 
-extern u16 icon_tool[9][16];
+extern u32 (*icon_tool[11])[32];
 
 #endif
