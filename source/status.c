@@ -7,9 +7,11 @@
 #define BATTERY_Y ITEM_GAP
 #define UNDO_Y (BATTERY_Y + 8 * 2 + ITEM_GAP)
 #define TOOL_Y (UNDO_Y + 7 * 2 * 3 + ITEM_GAP)
+#define PIXEL_Y (TOOL_Y + 32 + ITEM_GAP)
 
 void render_battery(Framebuffer fb, u16 x, u16 y);
 void render_undo(Framebuffer fb, u16 x, u16 y);
+void render_pixel_size(Framebuffer fb, u16 x, u16 y);
 
 void render_info(Framebuffer fb) {
     for (u16 x = STATUS_LEFT; x < SCREEN_TOP_WIDTH; x++) {
@@ -23,6 +25,7 @@ void render_info(Framebuffer fb) {
     render_battery(fb, STATUS_LEFT + 3, BATTERY_Y);
     render_undo(fb, STATUS_LEFT + 4, UNDO_Y);
     render_icon(fb, STATUS_LEFT, TOOL_Y, icon_tool[state_cache.current_tool]);
+    render_pixel_size(fb, STATUS_LEFT, PIXEL_Y);
 }
 
 void render_battery(Framebuffer fb, u16 x, u16 y) {
@@ -78,6 +81,29 @@ void render_undo(Framebuffer fb, u16 x, u16 y) {
                 pixel->g = c;
                 pixel->b = c;
             }
+        }
+    }
+}
+
+void render_pixel_size(Framebuffer fb, u16 x, u16 y) {
+    u8 pixel_size = get_zoom_factor() / state_cache.image_size;
+    if (pixel_size > 32) pixel_size = 32;
+    if (pixel_size == 0) pixel_size = 1;
+    u8 gap_low = (32 - pixel_size) / 2;
+    u8 gap_high = gap_low + pixel_size;
+    for (u8 rx = 0; rx < 32; rx++) {
+        for (u8 ry = 0; ry < 32; ry++) {
+            FramebufferPixel* pixel = Framebuffer_get_pixel(
+                fb, x + rx, y + ry
+            );
+            u8 c = 0x80;
+            if (
+                rx >= gap_low && rx < gap_high &&
+                ry >= gap_low && ry < gap_high
+            ) c = 0xff;
+            pixel->r = c;
+            pixel->g = c;
+            pixel->b = c;
         }
     }
 }
