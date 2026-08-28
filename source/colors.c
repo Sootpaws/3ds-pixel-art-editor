@@ -1,4 +1,5 @@
 #include "colors.h"
+#include "icon.h"
 #include "state.h"
 
 #define BORDER_MAIN_END (COLOR_BORDER - 1)
@@ -48,6 +49,51 @@ void render_colors(Framebuffer fb) {
                 pixel->g = color.g;
                 pixel->b = color.b;
             }
+        }
+    }
+}
+
+#define PICKER_SIZE 16
+
+void render_hex_picker(Framebuffer fb, u16 x, u16 y, u8 value) {
+    for (u8 i = 0; i < PICKER_SIZE; i++) {
+        u16 start_x = x + i * PICKER_SIZE;
+        for (u8 rx = 0; rx < PICKER_SIZE; rx++) {
+            for (u8 ry = 0; ry < PICKER_SIZE; ry++) {
+                FramebufferPixel* pixel = Framebuffer_get_pixel(
+                    fb, start_x + rx, y + ry
+                );
+                u8 c = 0x00;
+                if (i == value) c = 0x80;
+                if (
+                    rx == 0 || rx == PICKER_SIZE - 1 ||
+                    ry == 0 || ry == PICKER_SIZE - 1
+                ) {
+                    c = 0xa0;
+                }
+                pixel->r = c;
+                pixel->g = c;
+                pixel->b = c;
+            }
+        }
+        render_character(fb, start_x, y, character_hex[i]);
+    }
+}
+
+void render_editor_hex(Framebuffer fb) {
+    Color current_color = state_save.colors.table[
+        state_cache.current_color
+    ].as.present.color;
+    for (u8 ci = 0; ci < 4; ci++) {
+        for (u8 bi = 0; bi < 2; bi++) {
+            u8 value;
+            if (ci == 0) value = current_color.r;
+            if (ci == 1) value = current_color.g;
+            if (ci == 2) value = current_color.b;
+            if (ci == 3) value = current_color.r; // Replace with a
+            if (bi == 0) value = value >> 4;
+            if (bi == 1) value = value & 0x0f;
+            render_hex_picker(fb, 32, 32 + 48 * ci + 16 * bi, value);
         }
     }
 }

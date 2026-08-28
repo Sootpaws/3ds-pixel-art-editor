@@ -114,6 +114,7 @@ void render() {
         case TOOL_COLOR_EDIT:
             render_colors(upper_fb_side);
             render_image(upper_fb_image);
+            render_editor_hex(lower_fb);
             break;
     }
     render_menu(lower_fb);

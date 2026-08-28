@@ -9,4 +9,6 @@
 
 void render_colors(Framebuffer fb);
 
+void render_editor_hex(Framebuffer fb);
+
 #endif
