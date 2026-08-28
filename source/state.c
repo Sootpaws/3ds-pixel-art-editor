@@ -245,7 +245,8 @@ void move_color(u16 start_index, u16 end_index, bool slide) {
     if (
         start_index == 0 ||
         end_index == 0 ||
-        color_at_display(start_index) == 0
+        color_at_display(start_index) == 0 ||
+        start_index == end_index
     ) return;
     UndoEntry* entry = UndoEntry_alloc();
     end_action();
@@ -332,10 +333,19 @@ void ColorEntry_move(u16 start_index, u16 end_index, bool slide) {
             u16 display = state_save.colors.table[i].display_index;
             if (display > max_display) max_display = display;
         }
-        for (u16 i = max_display; i >= start_index; i--) {
-            u16 index = color_at_display(i);
-            if (index != 0) {
-                state_save.colors.table[index].display_index += delta;
+        if (delta > 0) {
+            for (u16 i = max_display; i >= start_index; i--) {
+                u16 index = color_at_display(i);
+                if (index != 0) {
+                    state_save.colors.table[index].display_index += delta;
+                }
+            }
+        } else {
+            for (u16 i = start_index; i <= max_display; i++) {
+                u16 index = color_at_display(i);
+                if (index != 0) {
+                    state_save.colors.table[index].display_index += delta;
+                }
             }
         }
     } else {
