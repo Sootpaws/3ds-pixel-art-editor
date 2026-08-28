@@ -1,6 +1,8 @@
 #include "composite.h"
 #include "state.h"
 
+Color color_at(u16 x, u16 y);
+
 void render_image(Framebuffer fb) {
     // Based on the algorithm from
     // https://github.com/jagregory/abrash-black-book/blob/master/src/chapter-36.md
@@ -38,9 +40,7 @@ void render_image(Framebuffer fb) {
                 }
                 // Draw pixel
                 if (fy + length_y >= 0 && fy < SCREEN_HEIGHT) {
-                    ColorEntry* c = &state_save.colors.table[
-                        state_save.image[ix + iy * image_size]
-                    ];
+                    Color color = color_at(ix, iy);
                     for (u16 px = 0; px < length_x; px++) {
                         u16 x = fx + px;
                         if (x >= fb.width) continue;
@@ -48,9 +48,9 @@ void render_image(Framebuffer fb) {
                             u16 y = fy + py;
                             if (y >= SCREEN_HEIGHT) continue;
                             FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
-                            pixel->r = c->as.present.color.r;
-                            pixel->g = c->as.present.color.g;
-                            pixel->b = c->as.present.color.b;
+                            pixel->r = color.r;
+                            pixel->g = color.g;
+                            pixel->b = color.b;
                         }
                     }
                 }
@@ -59,4 +59,28 @@ void render_image(Framebuffer fb) {
         }
         fx += length_x;
     }
+}
+
+Color color_at(u16 x, u16 y) {
+    Color color = state_save.colors.table[
+        state_save.image[x + y * state_cache.image_size]
+    ].as.present.color;
+    switch (state_cache.current_tool) {
+        case TOOL_LINE:
+            if (
+                state_cache.input.last_use_tool && (
+                    state_cache.input.last_touch.px != 0 ||
+                    state_cache.input.last_touch.py != 0
+                ) &&
+                x == screen_to_image_x(state_cache.input.drag_start.px) &&
+                y == screen_to_image_y(state_cache.input.drag_start.py)
+            ) {
+                color.r = 0xa0;
+                color.g = 0xa0;
+                color.b = 0xa0;
+            }
+        default:
+            break;
+    }
+    return color;
 }
