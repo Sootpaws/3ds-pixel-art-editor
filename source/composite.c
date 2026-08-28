@@ -71,9 +71,13 @@ Color color_at(u16 x, u16 y) {
                 state_cache.input.last_use_tool && (
                     state_cache.input.last_touch.px != 0 ||
                     state_cache.input.last_touch.py != 0
-                ) &&
-                x == screen_to_image_x(state_cache.input.drag_start.px) &&
-                y == screen_to_image_y(state_cache.input.drag_start.py)
+                ) && ((
+                    x == screen_to_image_x(state_cache.input.drag_start.px) &&
+                    y == screen_to_image_y(state_cache.input.drag_start.py)
+                ) || (
+                    x == screen_to_image_x(state_cache.input.last_touch.px) &&
+                    y == screen_to_image_y(state_cache.input.last_touch.py)
+                ))
             ) {
                 color.r = 0xa0;
                 color.g = 0xa0;
