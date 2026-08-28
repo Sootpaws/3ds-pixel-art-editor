@@ -4,9 +4,16 @@
 #define STATUS_SIZE 32
 #define STATUS_LEFT (SCREEN_TOP_WIDTH - STATUS_SIZE)
 #define ITEM_GAP 4
+
+#define BATTERY_SCALE 2
+#define UNDO_SCALE 3
+
+#define BATTERY_SIZE (8 * BATTERY_SCALE)
+#define PIXEL_SIZE 32
+
 #define BATTERY_Y ITEM_GAP
-#define UNDO_Y (BATTERY_Y + 8 * 2 + ITEM_GAP)
-#define TOOL_Y (UNDO_Y + 7 * 2 * 3 + ITEM_GAP)
+#define UNDO_Y (BATTERY_Y + BATTERY_SIZE + ITEM_GAP)
+#define TOOL_Y (UNDO_Y + 7 * 2 * UNDO_SCALE + ITEM_GAP)
 #define PIXEL_Y (TOOL_Y + 32 + ITEM_GAP)
 
 void render_battery(Framebuffer fb, u16 x, u16 y);
@@ -34,10 +41,10 @@ void render_battery(Framebuffer fb, u16 x, u16 y) {
         u8 rx = 12 - i / 8;
         u8 ry = 7 - i % 8;
         if (rx == 0) ry -= 2;
-        for (u8 px = 0; px < 2; px++) {
-            for (u8 py = 0; py < 2; py++) {
+        for (u8 px = 0; px < BATTERY_SCALE; px++) {
+            for (u8 py = 0; py < BATTERY_SCALE; py++) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
-                    fb, x + rx * 2 + px, y + ry * 2 + py
+                    fb, x + rx * BATTERY_SCALE + px, y + ry * BATTERY_SCALE + py
                 );
                 u8 c = 0;
                 if (i + 1 <= level) {
@@ -52,9 +59,17 @@ void render_battery(Framebuffer fb, u16 x, u16 y) {
 }
 
 void render_undo(Framebuffer fb, u16 x, u16 y) {
-    u8 current = (state_cache.undo.current + 64 - state_cache.undo.start) % 64;
-    u8 end = (state_cache.undo.end + 64 - state_cache.undo.start) % 64;
-    for (u8 i = 0; i < 63; i++) {
+    u8 current = (
+        state_cache.undo.current +
+        UNDO_BUFFER_SIZE -
+        state_cache.undo.start
+    ) % UNDO_BUFFER_SIZE;
+    u8 end = (
+        state_cache.undo.end +
+        UNDO_BUFFER_SIZE -
+        state_cache.undo.start
+    ) % UNDO_BUFFER_SIZE;
+    for (u8 i = 0; i < UNDO_BUFFER_SIZE - 1; i++) {
         u8 rx = i % 9;
         u8 ry = i / 9 * 2;
         if (rx == 8) {
@@ -87,12 +102,12 @@ void render_undo(Framebuffer fb, u16 x, u16 y) {
 
 void render_pixel_size(Framebuffer fb, u16 x, u16 y) {
     u8 pixel_size = get_zoom_factor() / state_cache.image_size;
-    if (pixel_size > 32) pixel_size = 32;
+    if (pixel_size > PIXEL_SIZE) pixel_size = PIXEL_SIZE;
     if (pixel_size == 0) pixel_size = 1;
-    u8 gap_low = (32 - pixel_size) / 2;
+    u8 gap_low = (PIXEL_SIZE - pixel_size) / 2;
     u8 gap_high = gap_low + pixel_size;
-    for (u8 rx = 0; rx < 32; rx++) {
-        for (u8 ry = 0; ry < 32; ry++) {
+    for (u8 rx = 0; rx < PIXEL_SIZE; rx++) {
+        for (u8 ry = 0; ry < PIXEL_SIZE; ry++) {
             FramebufferPixel* pixel = Framebuffer_get_pixel(
                 fb, x + rx, y + ry
             );
