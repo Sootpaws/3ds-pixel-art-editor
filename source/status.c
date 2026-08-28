@@ -1,11 +1,18 @@
 #include "icon.h"
 #include "state.h"
 
+#define STATUS_SIZE 32
+#define STATUS_LEFT (SCREEN_TOP_WIDTH - STATUS_SIZE)
+#define ITEM_GAP 4
+#define BATTERY_Y ITEM_GAP
+#define UNDO_Y (BATTERY_Y + 8 * 2 + ITEM_GAP)
+#define TOOL_Y (UNDO_Y + 7 * 2 * 3 + ITEM_GAP)
+
 void render_battery(Framebuffer fb, u16 x, u16 y);
 void render_undo(Framebuffer fb, u16 x, u16 y);
 
 void render_info(Framebuffer fb) {
-    for (u16 x = SCREEN_TOP_WIDTH - 32; x < SCREEN_TOP_WIDTH; x++) {
+    for (u16 x = STATUS_LEFT; x < SCREEN_TOP_WIDTH; x++) {
         for (u16 y = 0; y < SCREEN_HEIGHT; y++) {
             FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
             pixel->r = 0xa0;
@@ -13,13 +20,9 @@ void render_info(Framebuffer fb) {
             pixel->b = 0xa0;
         }
     }
-    render_battery(fb, SCREEN_TOP_WIDTH - 32 + 3, 4);
-    render_undo(fb, SCREEN_TOP_WIDTH - 32 + 4, 4 + 8 * 2 + 4);
-    render_icon(
-        fb, SCREEN_TOP_WIDTH - 32,
-        4 + 8 * 2 + 4 + 7 * 2 * 3 + 4,
-        icon_tool[state_cache.current_tool]
-    );
+    render_battery(fb, STATUS_LEFT + 3, BATTERY_Y);
+    render_undo(fb, STATUS_LEFT + 4, UNDO_Y);
+    render_icon(fb, STATUS_LEFT, TOOL_Y, icon_tool[state_cache.current_tool]);
 }
 
 void render_battery(Framebuffer fb, u16 x, u16 y) {
