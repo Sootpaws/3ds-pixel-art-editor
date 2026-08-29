@@ -1,5 +1,6 @@
 #include "ui.h"
 #include <math.h>
+#include "icon.h"
 #include "state.h"
 
 void select_menu_main(Quadrant input_quadrant);
@@ -188,6 +189,7 @@ void render_menu(Framebuffer fb) {
         -state_cache.input.last_circle.dy,
         -1 // Slightly overlapping quadrants, no boundary gaps
     );
+    u16 select_radius = select_mod * select_scale;
 
     // Draw menu base
     s16 left = -outer_radius - select_scale;
@@ -202,7 +204,7 @@ void render_menu(Framebuffer fb) {
             Quadrant pixel_quadrant = get_quadrant(x, y, half_border);
             float distance = pythagoras(x, y);
             if (pixel_quadrant == circle_quadrant)
-                distance -= select_mod * select_scale;
+                distance -= select_radius;
             if (distance <= outer_radius && distance > inner_radius) {
                 if (pixel_quadrant != QUADRANT_BOUNDARY) {
                     *pixel = color_main;
@@ -214,4 +216,35 @@ void render_menu(Framebuffer fb) {
     }
 
     // Draw icons
+    u8 offset = inner_radius + (outer_radius - inner_radius) / 2;
+    u8 offset_up = offset;
+    u8 offset_right = offset;
+    u8 offset_down = offset;
+    u8 offset_left = offset;
+    switch (circle_quadrant) {
+        case QUADRANT_UP:
+            offset_up += select_radius;
+            break;
+        case QUADRANT_RIGHT:
+            offset_right += select_radius;
+            break;
+        case QUADRANT_DOWN:
+            offset_down += select_radius;
+            break;
+        case QUADRANT_LEFT:
+            offset_left += select_radius;
+            break;
+        case QUADRANT_BOUNDARY:
+            // Should be impossible
+            break;
+    }
+    u16 base_x = center_x - 16;
+    u16 base_y = center_y - 16;
+    u8 entry = 0;
+    if (state_cache.input.last_use_tool) entry += 4;
+    u32 (*(*icons)[8])[32] = &icon_menu[state_cache.current_menu];
+    render_icon(fb, base_x, base_y - offset_up, (*icons)[entry + 0]);
+    render_icon(fb, base_x + offset_right, base_y, (*icons)[entry + 1]);
+    render_icon(fb, base_x, base_y + offset_down, (*icons)[entry + 2]);
+    render_icon(fb, base_x - offset_left, base_y, (*icons)[entry + 3]);
 }

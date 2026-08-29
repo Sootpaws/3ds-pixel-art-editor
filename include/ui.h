@@ -4,11 +4,11 @@
 #include "common.h"
 
 typedef enum {
-    MENU_NONE,
     MENU_MAIN,
     MENU_MISC,
     MENU_DRAW,
     MENU_COLOR,
+    MENU_NONE,
 } Menu;
 
 void input_menu(

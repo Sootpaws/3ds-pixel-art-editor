@@ -318,3 +318,45 @@ u16 (*character_hex[16])[16] = {
     &character_E,
     &character_F,
 };
+
+u32 (*icon_menu[4][8])[32] = {{
+    // Main
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+}, {
+    // Misc
+    &icon_zoom,
+    &icon_placeholder, // &icon_undo,
+    &icon_placeholder,
+    &icon_placeholder, // &icon_redo,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+}, {
+    // Draw
+    &icon_placeholder,
+    &icon_draw,
+    &icon_placeholder,
+    &icon_line,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+    &icon_placeholder,
+}, {
+    // Color
+    &icon_sample,
+    &icon_placeholder, // &icon_color_edit
+    &icon_placeholder, // &icon_color_select
+    &icon_placeholder, // &icon_color_add
+    &icon_placeholder, // &icon_color_slide
+    &icon_placeholder, // &icon_color_copy
+    &icon_placeholder, // &icon_color_move
+    &icon_placeholder, // &icon_color_remove
+}};

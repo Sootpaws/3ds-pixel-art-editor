@@ -39,9 +39,9 @@ bool in_bounds(s16 x, s16 y, u16 width, u16 height);
 
 typedef enum {
     QUADRANT_UP,
+    QUADRANT_RIGHT,
     QUADRANT_DOWN,
     QUADRANT_LEFT,
-    QUADRANT_RIGHT,
     QUADRANT_BOUNDARY,
 } Quadrant;
 
