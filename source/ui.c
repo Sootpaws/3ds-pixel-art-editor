@@ -241,7 +241,7 @@ void render_menu(Framebuffer fb) {
     u16 base_x = center_x - 16;
     u16 base_y = center_y - 16;
     u8 entry = 0;
-    if (state_cache.input.last_use_tool) entry += 4;
+    if (state_cache.input.last_use_key) entry += 4;
     u32 (*(*icons)[8])[32] = &icon_menu[state_cache.current_menu];
     render_icon(fb, base_x, base_y - offset_up, (*icons)[entry + 0]);
     render_icon(fb, base_x + offset_right, base_y, (*icons)[entry + 1]);

@@ -14,6 +14,7 @@ bool input() {
     if (keys & KEY_START) return true;
     bool last_use_tool = state_cache.input.last_use_tool;
     bool use_key = keys & (KEY_L | KEY_R);
+    state_cache.input.last_use_key = use_key;
     bool use_tool = use_key && !in_menu;
     state_cache.input.last_use_tool = use_tool;
 
