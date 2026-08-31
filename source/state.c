@@ -55,6 +55,7 @@ void initialize() {
 
     state_cache.current_color = 0;
     state_cache.current_tool = TOOL_ZOOM;
+    state_cache.last_tool = TOOL_ZOOM;
     state_cache.current_menu = MENU_NONE;
     state_cache.undo.start = 0;
     state_cache.undo.end = 0;

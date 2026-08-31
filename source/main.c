@@ -46,6 +46,8 @@ bool input() {
     float last_circle_magnitude = get_circle_magnitude(last_circle);
     state_cache.input.last_circle = current_circle;
 
+    state_cache.last_tool = state_cache.current_tool;
+
     input_menu(circle_magnitude, last_circle, last_circle_magnitude, use_key);
     input_tools(
         use_tool, last_use_tool,

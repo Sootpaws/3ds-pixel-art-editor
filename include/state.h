@@ -98,6 +98,7 @@ typedef struct {
 
     u16 current_color;
     Tool current_tool;
+    Tool last_tool;
     Menu current_menu;
 
     /// Undo history

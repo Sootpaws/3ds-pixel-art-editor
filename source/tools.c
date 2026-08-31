@@ -18,7 +18,6 @@ void input_tools(
         state_cache.input.drag_start = current_touch;
     }
 
-    // Tool logic
     switch (state_cache.current_tool) {
         case TOOL_ZOOM:
             if (use_tool) state_cache.draw_view.zoom -= drag_y;
@@ -66,6 +65,9 @@ void input_tools(
                 s16 end_index = color_position(last_touch.px, last_touch.py);
                 move_color(start_index, end_index, true);
             }
+            break;
+        case TOOL_COLOR_EDIT:
+            // TODO: Editor picker
             break;
         case TOOL_COLOR_COPY:
             if (touch_active && !last_touch_active) {
@@ -121,11 +123,33 @@ void input_tools(
             break;
     }
 
-    // View movement
     if (!use_tool) {
-        float base_move = state_cache.image_size / get_zoom_factor();
-        state_cache.draw_view.x += drag_x * base_move;
-        state_cache.draw_view.y += drag_y * base_move;
+        switch (get_layout(state_cache.current_tool)) {
+            case LAYOUT_IMAGE:
+                float base_move = state_cache.image_size / get_zoom_factor();
+                state_cache.draw_view.x += drag_x * base_move;
+                state_cache.draw_view.y += drag_y * base_move;
+                break;
+            case LAYOUT_COLOR:
+                break;
+            case LAYOUT_COLOR_EDIT:
+                if (state_cache.current_color != 0) {
+                    Color* current_color = &state_save.colors.table[
+                        state_cache.current_color
+                    ].as.present.color;
+                    *current_color = input_editor_hex(
+                        *current_color, current_touch
+                    );
+                }
+                break;
+        }
+    }
+
+    if (
+        state_cache.last_tool == TOOL_COLOR_EDIT &&
+        state_cache.current_tool != TOOL_COLOR_EDIT
+    ) {
+        edit_color_end();
     }
 }
 
