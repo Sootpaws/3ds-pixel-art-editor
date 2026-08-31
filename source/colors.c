@@ -13,11 +13,14 @@ void render_colors(Framebuffer fb) {
         if (i > 0 && entry->display_index == 0) {
             continue;
         }
-        u16 start_x = entry->display_index % colors_per_row * COLOR_SIZE;
-        u16 start_y = entry->display_index / colors_per_row * COLOR_SIZE;
+        s16 start_x = entry->display_index % colors_per_row * COLOR_SIZE;
+        s16 start_y = entry->display_index / colors_per_row * COLOR_SIZE -
+            state_cache.color_scroll;
+        if (start_y + COLOR_SIZE < 0 || start_y > SCREEN_HEIGHT) continue;
         bool active = state_cache.current_color == i;
-        for (u8 x = 0; x < COLOR_SIZE; x++) {
-            for (u8 y = 0; y < COLOR_SIZE; y++) {
+        for (u8 y = 0; y < COLOR_SIZE; y++) {
+            if (start_y + y < 0 || start_y + y > SCREEN_HEIGHT) continue;
+            for (u8 x = 0; x < COLOR_SIZE; x++) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
                     fb, x + start_x, y + start_y
                 );

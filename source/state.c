@@ -63,6 +63,7 @@ void initialize() {
     state_cache.draw_view.x = -state_cache.image_size / 2;
     state_cache.draw_view.y = -state_cache.image_size / 2;
     state_cache.draw_view.zoom = 500;
+    state_cache.color_scroll = 0;
     state_cache.input.last_use_key = false;
     state_cache.input.last_use_tool = false;
     state_cache.input.last_touch.px = 0;

@@ -131,16 +131,31 @@ void input_tools(
                 state_cache.draw_view.y += drag_y * base_move;
                 break;
             case LAYOUT_COLOR:
+                if (drag_y > 0 && state_cache.color_scroll < drag_y) {
+                    state_cache.color_scroll = 0;
+                } else {
+                    state_cache.color_scroll -= drag_y;
+                }
+                // TODO: cache this maybe?
+                if (drag_y != 0) {
+                    u16 max_display = 0;
+                    for (u16 i = 0; i < state_save.colors.size; i++) {
+                        u16 display = state_save.colors.table[i].display_index;
+                        if (display > max_display) max_display = display;
+                    }
+                    u16 max_scroll = max_display /
+                        (SCREEN_BOTTOM_WIDTH / COLOR_SIZE) * COLOR_SIZE;
+                    if (state_cache.color_scroll > max_scroll)
+                        state_cache.color_scroll = max_scroll;
+                }
                 break;
             case LAYOUT_COLOR_EDIT:
-                if (state_cache.current_color != 0) {
-                    Color* current_color = &state_save.colors.table[
-                        state_cache.current_color
-                    ].as.present.color;
-                    *current_color = input_editor_hex(
-                        *current_color, current_touch
-                    );
-                }
+                Color* current_color = &state_save.colors.table[
+                    state_cache.current_color
+                ].as.present.color;
+                *current_color = input_editor_hex(
+                    *current_color, current_touch
+                );
                 break;
         }
     }
