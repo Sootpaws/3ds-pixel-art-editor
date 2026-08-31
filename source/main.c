@@ -95,24 +95,16 @@ void render() {
     }
 
     render_info(upper_fb);
-    switch (state_cache.current_tool) {
-        case TOOL_ZOOM:
-        case TOOL_DRAW:
-        case TOOL_LINE:
-        case TOOL_SAMPLE:
+    switch (get_layout(state_cache.current_tool)) {
+        case LAYOUT_IMAGE:
             render_colors(upper_fb);
             render_image(lower_fb);
             break;
-        case TOOL_COLOR_SLIDE:
-        case TOOL_COLOR_COPY:
-        case TOOL_COLOR_MOVE:
-        case TOOL_COLOR_SELECT:
-        case TOOL_COLOR_ADD:
-        case TOOL_COLOR_REMOVE:
+        case LAYOUT_COLOR:
             render_image(upper_fb_image);
             render_colors(lower_fb);
             break;
-        case TOOL_COLOR_EDIT:
+        case LAYOUT_COLOR_EDIT:
             render_colors(upper_fb_side);
             render_image(upper_fb_image);
             render_editor_hex(lower_fb);

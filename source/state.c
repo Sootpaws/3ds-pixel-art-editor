@@ -79,6 +79,26 @@ float get_zoom_factor() {
     return exp2(state_cache.draw_view.zoom / state_settings.zoom_sensitivity);
 }
 
+UI_Layout get_layout(Tool current_tool) {
+    switch (state_cache.current_tool) {
+        case TOOL_ZOOM:
+        case TOOL_DRAW:
+        case TOOL_LINE:
+        case TOOL_SAMPLE:
+            return LAYOUT_IMAGE;
+        case TOOL_COLOR_SLIDE:
+        case TOOL_COLOR_COPY:
+        case TOOL_COLOR_MOVE:
+        case TOOL_COLOR_SELECT:
+        case TOOL_COLOR_ADD:
+        case TOOL_COLOR_REMOVE:
+            return LAYOUT_COLOR;
+        case TOOL_COLOR_EDIT:
+            return LAYOUT_COLOR_EDIT;
+    }
+    return LAYOUT_IMAGE;
+}
+
 #define NEXT(x) ((x + 1) % UNDO_BUFFER_SIZE)
 
 void undo() {

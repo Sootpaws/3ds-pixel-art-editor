@@ -19,6 +19,14 @@ typedef enum {
     TOOL_COLOR_REMOVE,
 } Tool;
 
+typedef enum {
+    LAYOUT_IMAGE,
+    LAYOUT_COLOR,
+    LAYOUT_COLOR_EDIT,
+} UI_Layout;
+
+UI_Layout get_layout(Tool current_tool);
+
 typedef struct PixelChange_ PixelChange;
 
 struct PixelChange_ {
