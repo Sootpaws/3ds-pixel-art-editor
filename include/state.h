@@ -118,6 +118,8 @@ typedef struct {
         u32 zoom;
     } draw_view;
 
+    u16 color_scroll;
+
     /// Input tracking data
     struct {
         bool last_use_key;
