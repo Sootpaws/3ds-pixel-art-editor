@@ -4,7 +4,7 @@
 #include "state.h"
 
 void select_menu_main(Quadrant input_quadrant);
-void select_menu_misc(Quadrant input_quadrant);
+void select_menu_misc(Quadrant input_quadrant, bool use_key);
 void select_menu_draw(Quadrant input_quadrant);
 void select_menu_color(Quadrant input_quadrant, bool use_key);
 
@@ -31,7 +31,7 @@ void input_menu(
                     select_menu_main(input_quadrant);
                     break;
                 case MENU_MISC:
-                    select_menu_misc(input_quadrant);
+                    select_menu_misc(input_quadrant, use_key);
                     break;
                 case MENU_DRAW:
                     select_menu_draw(input_quadrant);
@@ -69,7 +69,7 @@ void select_menu_main(Quadrant input_quadrant) {
     }
 }
 
-void select_menu_misc(Quadrant input_quadrant) {
+void select_menu_misc(Quadrant input_quadrant, bool use_key) {
     switch (input_quadrant) {
         case QUADRANT_UP:
             state_cache.current_tool = TOOL_ZOOM;
@@ -78,7 +78,11 @@ void select_menu_misc(Quadrant input_quadrant) {
             redo();
             break;
         case QUADRANT_DOWN:
-            // Save / Export
+            if (!use_key) {
+                // Save
+            } else {
+                state_cache.current_tool = TOOL_EXPORT;
+            }
             break;
         case QUADRANT_LEFT:
             undo();

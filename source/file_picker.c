@@ -1,0 +1,43 @@
+#include <dirent.h>
+#include <stdlib.h>
+#include <string.h>
+#include "icon.h"
+#include "state.h"
+
+void file_picker_scan() {
+    for (size_t i = 0; i < state_cache.file_picker.count; i++) {
+        free(state_cache.file_picker.entries[i]);
+    }
+
+    struct dirent* entry = NULL;
+    DIR* dir = opendir(state_cache.file_picker.current_path);
+    long start_index = telldir(dir);
+
+
+    state_cache.file_picker.count = 0;
+    while ((entry = readdir(dir))) {
+        if (
+            strcmp(entry->d_name, ".") == 0 ||
+            strcmp(entry->d_name, "..") == 0
+        ) continue;
+        state_cache.file_picker.count++;
+    }
+
+    state_cache.file_picker.entries = realloc(
+        state_cache.file_picker.entries,
+        sizeof(char*) * state_cache.file_picker.count
+    );
+    seekdir(dir, start_index);
+    for (size_t i = 0; i < state_cache.file_picker.count; i++) {
+        entry = readdir(dir);
+        if (
+            strcmp(entry->d_name, ".") == 0 ||
+            strcmp(entry->d_name, "..") == 0
+        ) {
+            i--;
+            continue;
+        }
+        state_cache.file_picker.entries[i] = malloc(strlen(entry->d_name) + 1);
+        strcpy(state_cache.file_picker.entries[i], entry->d_name);
+    }
+}

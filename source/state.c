@@ -1,6 +1,8 @@
 #include "state.h"
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
+#include "file_picker.h"
 
 UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);
@@ -64,6 +66,11 @@ void initialize() {
     state_cache.draw_view.y = -state_cache.image_size / 2;
     state_cache.draw_view.zoom = 500;
     state_cache.color_scroll = 0;
+    state_cache.file_picker.current_path = malloc(sizeof(char) * 2);
+    strcpy(state_cache.file_picker.current_path, "/");
+    state_cache.file_picker.entries = malloc(sizeof(char*) * 8);
+    state_cache.file_picker.count = 0;
+    file_picker_scan();
     state_cache.input.last_use_key = false;
     state_cache.input.last_use_tool = false;
     state_cache.input.last_touch.px = 0;

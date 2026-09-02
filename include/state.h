@@ -1,12 +1,14 @@
 #ifndef _H_STATE
 #define _H_STATE
 
+#include <stddef.h>
 #include "ui.h"
 
 #define UNDO_BUFFER_SIZE 64
 
 typedef enum {
     TOOL_ZOOM,
+    TOOL_EXPORT,
     TOOL_DRAW,
     TOOL_LINE,
     TOOL_SAMPLE,
@@ -119,6 +121,13 @@ typedef struct {
     } draw_view;
 
     u16 color_scroll;
+
+    /// File picker state
+    struct {
+        char* current_path;
+        char** entries;
+        size_t count;
+    } file_picker;
 
     /// Input tracking data
     struct {
