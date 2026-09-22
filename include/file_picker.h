@@ -5,6 +5,7 @@
 
 void render_file_picker(Framebuffer fb);
 void file_picker_cd(char* name);
+void file_picker_up();
 void file_picker_scan();
 
 #endif

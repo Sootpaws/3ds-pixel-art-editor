@@ -1,3 +1,4 @@
+#include "file_picker.h"
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,6 +27,17 @@ void file_picker_cd(char* name) {
     );
     if (slash_add != 0) strcat(state_cache.file_picker.current_path, "/");
     strcat(state_cache.file_picker.current_path, name);
+    file_picker_scan();
+}
+
+void file_picker_up() {
+    size_t length = strlen(state_cache.file_picker.current_path);
+    while (state_cache.file_picker.current_path[length] != '/') length--;
+    if (length == 0) length = 1;
+    state_cache.file_picker.current_path = realloc(
+        state_cache.file_picker.current_path, length + 1
+    );
+    state_cache.file_picker.current_path[length] = 0;
     file_picker_scan();
 }
 
