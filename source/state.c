@@ -69,7 +69,6 @@ void initialize() {
     state_cache.file_picker.current_path = malloc(sizeof(char) * 2);
     strcpy(state_cache.file_picker.current_path, "/");
     state_cache.file_picker.entries = malloc(sizeof(char*) * 8);
-    state_cache.file_picker.count = 0;
     file_picker_scan();
     state_cache.input.last_use_key = false;
     state_cache.input.last_use_tool = false;

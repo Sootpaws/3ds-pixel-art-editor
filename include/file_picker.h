@@ -3,6 +3,7 @@
 
 #include "common.h"
 
+void render_file_picker(Framebuffer fb);
 void file_picker_scan();
 
 #endif

@@ -4,6 +4,14 @@
 #include "icon.h"
 #include "state.h"
 
+void render_file_picker(Framebuffer fb) {
+    s16 y = -state_cache.file_picker.scroll;
+    for (size_t i = 0; i < state_cache.file_picker.count; i++) {
+        render_text(fb, 0, y, state_cache.file_picker.entries[i]);
+        y += 16;
+    }
+}
+
 void file_picker_scan() {
     for (size_t i = 0; i < state_cache.file_picker.count; i++) {
         free(state_cache.file_picker.entries[i]);
@@ -40,4 +48,6 @@ void file_picker_scan() {
         state_cache.file_picker.entries[i] = malloc(strlen(entry->d_name) + 1);
         strcpy(state_cache.file_picker.entries[i], entry->d_name);
     }
+
+    state_cache.file_picker.scroll = 0;
 }

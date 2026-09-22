@@ -127,6 +127,7 @@ typedef struct {
         char* current_path;
         char** entries;
         size_t count;
+        s16 scroll;
     } file_picker;
 
     /// Input tracking data
