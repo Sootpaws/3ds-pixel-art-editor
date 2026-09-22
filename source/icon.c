@@ -1,4 +1,6 @@
 #include "icon.h"
+#include <stddef.h>
+#include "common.h"
 
 void render_icon(Framebuffer fb, u16 x, u16 y, u32 (*icon)[32]) {
     for (u8 rx = 0; rx < 32; rx++) {
@@ -18,7 +20,10 @@ void render_icon(Framebuffer fb, u16 x, u16 y, u32 (*icon)[32]) {
 void render_character(Framebuffer fb, u16 x, u16 y, u16 (*character)[16]) {
     for (u8 rx = 0; rx < 16; rx++) {
         for (u8 ry = 0; ry < 16; ry++) {
-            if (((*character)[ry] & (1 << (15 - rx))) != 0) {
+            if (
+                ((*character)[ry] & (1 << (15 - rx))) != 0 &&
+                in_bounds(x + rx, y + ry, SCREEN_BOTTOM_WIDTH, SCREEN_HEIGHT)
+            ) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
                     fb, x + rx, y + ry
                 );
@@ -27,6 +32,19 @@ void render_character(Framebuffer fb, u16 x, u16 y, u16 (*character)[16]) {
                 pixel->b = 0xff;
             }
         }
+    }
+}
+
+void render_text(Framebuffer fb, u16 x, u16 y, char* string) {
+    char letter;
+    size_t index = 0;
+    while (true) {
+        letter = *string;
+        if (letter == 0) break;
+        string++;
+        index++;
+        if (letter < 0x20 || letter >= 0x7f) continue;
+        render_character(fb, x + index * 16, y, character_ascii[letter - 0x20]);
     }
 }
 

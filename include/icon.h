@@ -5,6 +5,7 @@
 
 void render_icon(Framebuffer fb, u16 x, u16 y, u32 (*icon)[32]);
 void render_character(Framebuffer fb, u16 x, u16 y, u16 (*character)[16]);
+void render_text(Framebuffer fb, u16 x, u16 y, char* string);
 
 extern u32 (*icon_tool[12])[32];
 extern u32 (*icon_menu[4][8])[32];
