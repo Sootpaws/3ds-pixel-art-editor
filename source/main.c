@@ -1,6 +1,7 @@
 #include <math.h>
 #include "colors.h"
 #include "composite.h"
+#include "file_picker.h"
 #include "state.h"
 #include "status.h"
 #include "tools.h"
@@ -106,6 +107,11 @@ void render() {
         case LAYOUT_IMAGE:
             render_colors(upper_fb_left);
             render_image(lower_fb);
+            break;
+        case LAYOUT_EXPORT:
+            render_colors(upper_fb_side);
+            render_image(upper_fb_image);
+            render_file_picker(lower_fb);
             break;
         case LAYOUT_COLOR:
             render_image(upper_fb_image);

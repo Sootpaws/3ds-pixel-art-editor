@@ -1049,8 +1049,9 @@ u16 character_tlde[16] = {
 };
 
 // I hate C type syntax
-u32 (*icon_tool[11])[32] = {
+u32 (*icon_tool[12])[32] = {
     &icon_zoom,
+    &icon_placeholder, // &icon_export,
     &icon_draw,
     &icon_line,
     &icon_sample,
@@ -1081,7 +1082,7 @@ u32 (*icon_menu[4][8])[32] = {{
     &icon_undo,
     &icon_placeholder,
     &icon_placeholder,
-    &icon_placeholder,
+    &icon_placeholder, // &icon_export,
     &icon_placeholder,
 }, {
     // Draw

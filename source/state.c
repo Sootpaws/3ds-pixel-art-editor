@@ -94,6 +94,8 @@ UI_Layout get_layout(Tool current_tool) {
         case TOOL_LINE:
         case TOOL_SAMPLE:
             return LAYOUT_IMAGE;
+        case TOOL_EXPORT:
+            return LAYOUT_EXPORT;
         case TOOL_COLOR_SLIDE:
         case TOOL_COLOR_COPY:
         case TOOL_COLOR_MOVE:

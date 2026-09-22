@@ -23,6 +23,7 @@ typedef enum {
 
 typedef enum {
     LAYOUT_IMAGE,
+    LAYOUT_EXPORT,
     LAYOUT_COLOR,
     LAYOUT_COLOR_EDIT,
 } UI_Layout;

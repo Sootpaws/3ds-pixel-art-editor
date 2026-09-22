@@ -1,7 +1,8 @@
 #include "tools.h"
 #include <stdlib.h>
-#include "state.h"
 #include "colors.h"
+#include "file_picker.h"
+#include "state.h"
 
 void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 u16 color_position(u16 px, u16 py);
@@ -21,6 +22,19 @@ void input_tools(
     switch (state_cache.current_tool) {
         case TOOL_ZOOM:
             if (use_tool) state_cache.draw_view.zoom -= drag_y;
+            break;
+        case TOOL_EXPORT:
+            if (touch_active && !last_touch_active) {
+                u16 index = (current_touch.py + state_cache.file_picker.scroll) / 16;
+                if (index == 0) {
+                    file_picker_up();
+                } else {
+                    index--;
+                    if (index < state_cache.file_picker.count) {
+                        file_picker_cd(state_cache.file_picker.entries[index]);
+                    }
+                }
+            }
             break;
         case TOOL_DRAW:
             s16 start_x = screen_to_image_x(last_touch.px);
@@ -129,6 +143,16 @@ void input_tools(
                 float base_move = state_cache.image_size / get_zoom_factor();
                 state_cache.draw_view.x += drag_x * base_move;
                 state_cache.draw_view.y += drag_y * base_move;
+                break;
+            case LAYOUT_EXPORT:
+                if (drag_y > 0 && state_cache.file_picker.scroll < drag_y) {
+                    state_cache.file_picker.scroll = 0;
+                } else {
+                    state_cache.file_picker.scroll -= drag_y;
+                }
+                u16 max_scroll = state_cache.file_picker.count * 16;
+                if (state_cache.file_picker.scroll > max_scroll)
+                    state_cache.file_picker.scroll = max_scroll;
                 break;
             case LAYOUT_COLOR:
                 if (drag_y > 0 && state_cache.color_scroll < drag_y) {
