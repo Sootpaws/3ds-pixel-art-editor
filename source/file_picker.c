@@ -5,7 +5,8 @@
 #include "state.h"
 
 void render_file_picker(Framebuffer fb) {
-    s16 y = -state_cache.file_picker.scroll;
+    render_text(fb, 0, 0, state_cache.file_picker.current_path);
+    s16 y = 16 - state_cache.file_picker.scroll;
     for (size_t i = 0; i < state_cache.file_picker.count; i++) {
         render_text(fb, 0, y, state_cache.file_picker.entries[i]);
         y += 16;
