@@ -12,6 +12,22 @@ void render_file_picker(Framebuffer fb) {
     }
 }
 
+void file_picker_cd(char* name) {
+    u8 slash_add = 1;
+    if (
+        state_cache.file_picker.current_path[0] == '/' &&
+        state_cache.file_picker.current_path[1] == 0
+    ) slash_add = 0;
+    state_cache.file_picker.current_path = realloc(
+        state_cache.file_picker.current_path,
+        strlen(state_cache.file_picker.current_path) + slash_add
+        + strlen(name) + 2
+    );
+    if (slash_add != 0) strcat(state_cache.file_picker.current_path, "/");
+    strcat(state_cache.file_picker.current_path, name);
+    file_picker_scan();
+}
+
 void file_picker_scan() {
     for (size_t i = 0; i < state_cache.file_picker.count; i++) {
         free(state_cache.file_picker.entries[i]);
