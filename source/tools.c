@@ -200,5 +200,6 @@ void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y) {
 }
 
 u16 color_position(u16 px, u16 py) {
-    return px / COLOR_SIZE + py / COLOR_SIZE * COLORS_PER_ROW;
+    return px / COLOR_SIZE +
+        (py + state_cache.color_scroll) / COLOR_SIZE * COLORS_PER_ROW;
 }
