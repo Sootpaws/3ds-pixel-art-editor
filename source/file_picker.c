@@ -51,7 +51,6 @@ void file_picker_scan() {
     struct dirent* entry = NULL;
     DIR* dir = opendir(state_cache.file_picker.current_path);
     if (dir != NULL) {
-        long start_index = telldir(dir);
         while ((entry = readdir(dir))) {
             if (
                 strcmp(entry->d_name, ".") == 0 ||
@@ -59,7 +58,8 @@ void file_picker_scan() {
             ) continue;
             state_cache.file_picker.count++;
         }
-        seekdir(dir, start_index);
+        closedir(dir);
+        dir = opendir(state_cache.file_picker.current_path);
     }
 
     state_cache.file_picker.entries = realloc(
@@ -78,6 +78,7 @@ void file_picker_scan() {
         state_cache.file_picker.entries[i] = malloc(strlen(entry->d_name) + 1);
         strcpy(state_cache.file_picker.entries[i], entry->d_name);
     }
+    if (dir != NULL) closedir(dir);
 
     state_cache.file_picker.scroll = 0;
 }
