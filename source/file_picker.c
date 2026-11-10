@@ -5,10 +5,17 @@
 #include "icon.h"
 #include "state.h"
 
+#define LENGTH_MAX (SCREEN_BOTTOM_WIDTH / 16 - 2)
+
 void render_file_picker(Framebuffer fb) {
     s16 y = -state_cache.file_picker.scroll;
-    render_text(fb, 0, y, state_cache.file_picker.current_path);
-    y += 16;
+    char* current_path = state_cache.file_picker.current_path;
+    size_t current_length = strlen(current_path);
+    if (current_length > LENGTH_MAX) {
+        current_path += current_length - LENGTH_MAX;
+    }
+    render_text(fb, 16, y, current_path);
+    y += 24;
     for (size_t i = 0; i < state_cache.file_picker.count; i++) {
         render_text(fb, 0, y, state_cache.file_picker.entries[i]);
         y += 16;

@@ -25,11 +25,11 @@ void input_tools(
             break;
         case TOOL_EXPORT:
             if (touch_active && !last_touch_active) {
-                u16 index = (current_touch.py + state_cache.file_picker.scroll) / 16;
-                if (index == 0) {
+                u16 index = current_touch.py + state_cache.file_picker.scroll;
+                if (index < 16) {
                     file_picker_up();
-                } else {
-                    index--;
+                } else if (index > 24) {
+                    index = (index - 24) / 16;
                     if (index < state_cache.file_picker.count) {
                         file_picker_cd(state_cache.file_picker.entries[index]);
                     }
