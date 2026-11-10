@@ -28,8 +28,8 @@ void input_tools(
                 u16 index = current_touch.py + state_cache.file_picker.scroll;
                 if (index < 16) {
                     file_picker_up();
-                } else if (index > 24) {
-                    index = (index - 24) / 16;
+                } else if (index > 32) {
+                    index = (index - 32) / 16;
                     if (index < state_cache.file_picker.count) {
                         file_picker_cd(state_cache.file_picker.entries[index]);
                     }
