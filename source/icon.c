@@ -41,10 +41,16 @@ void render_text(Framebuffer fb, u16 x, u16 y, char* string) {
     while (true) {
         letter = *string;
         if (letter == 0) break;
+        if (letter >= 0x20 && letter < 0x7f) {
+            render_character(
+                fb,
+                x + index * 16,
+                y,
+                character_ascii[letter - 0x20]
+            );
+        }
         string++;
         index++;
-        if (letter < 0x20 || letter >= 0x7f) continue;
-        render_character(fb, x + index * 16, y, character_ascii[letter - 0x20]);
     }
 }
 
