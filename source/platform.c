@@ -189,6 +189,9 @@ char* prompt_text(char* hint) {
         // TDOO: Error handling?
     }
 
+    size_t length = strlen(buf);
+    if (length > 0 && buf[length - 1] == '\n') buf[length - 1] = 0;
+
     return &buf[0];
 }
 
