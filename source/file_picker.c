@@ -7,6 +7,29 @@
 
 #define LENGTH_MAX (SCREEN_BOTTOM_WIDTH / 16 - 4)
 
+char* input_file_picker(
+    touchPosition current_touch, bool touch_active, bool last_touch_active
+) {
+    if (touch_active && !last_touch_active) {
+        u16 index = current_touch.py + state_cache.file_picker.scroll;
+        if (index < 32) {
+            if (current_touch.px < 32) {
+                file_picker_up();
+            } else if (current_touch.px > SCREEN_BOTTOM_WIDTH - 32) {
+                return state_cache.file_picker.current_path;
+            } else {
+                file_picker_cd(prompt_text("Extend path"));
+            }
+        } else {
+            index = (index - 32) / 16;
+            if (index < state_cache.file_picker.count) {
+                file_picker_cd(state_cache.file_picker.entries[index]);
+            }
+        }
+    }
+    return NULL;
+}
+
 void render_file_picker(Framebuffer fb) {
     s16 y = -state_cache.file_picker.scroll;
     char* current_path = state_cache.file_picker.current_path;

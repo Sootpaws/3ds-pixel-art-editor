@@ -24,22 +24,9 @@ void input_tools(
             if (use_tool) state_cache.draw_view.zoom -= drag_y;
             break;
         case TOOL_EXPORT:
-            if (touch_active && !last_touch_active) {
-                u16 index = current_touch.py + state_cache.file_picker.scroll;
-                if (index < 32) {
-                    if (current_touch.px < 32) {
-                        file_picker_up();
-                    } else if (current_touch.px > SCREEN_BOTTOM_WIDTH - 32) {
-                    } else {
-                        file_picker_cd(prompt_text("Extend path"));
-                    }
-                } else {
-                    index = (index - 32) / 16;
-                    if (index < state_cache.file_picker.count) {
-                        file_picker_cd(state_cache.file_picker.entries[index]);
-                    }
-                }
-            }
+            char* path = input_file_picker(
+                current_touch, touch_active, last_touch_active
+            );
             break;
         case TOOL_DRAW:
             s16 start_x = screen_to_image_x(last_touch.px);
