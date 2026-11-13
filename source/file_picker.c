@@ -33,14 +33,28 @@ char* input_file_picker(
 void render_file_picker(Framebuffer fb) {
     s16 y = -state_cache.file_picker.scroll;
     char* current_path = state_cache.file_picker.current_path;
+
+    // Prioritize displaying end of path when too long
     size_t current_length = strlen(current_path);
     if (current_length > LENGTH_MAX) {
         current_path += current_length - LENGTH_MAX;
     }
-    render_text(fb, 32, y + 8, current_path);
+
+    // Render current path and buttons
+    for (u16 ry = 0; ry < y + 32; ry++) {
+        for (u16 rx = 0; rx < SCREEN_BOTTOM_WIDTH; rx++) {
+            FramebufferPixel* pixel = Framebuffer_get_pixel(fb, rx, ry);
+            pixel->r = 0xa0;
+            pixel->g = 0xa0;
+            pixel->b = 0xa0;
+        }
+    }
     render_icon(fb, 0, y, &icon_file_up);
+    render_text(fb, 32, y + 8, current_path);
     render_icon(fb, SCREEN_BOTTOM_WIDTH - 32, y, &icon_file_use);
     y += 32;
+
+    // Render contents
     for (size_t i = 0; i < state_cache.file_picker.count; i++) {
         render_text(fb, 0, y, state_cache.file_picker.entries[i]);
         y += 16;
