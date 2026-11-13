@@ -42,6 +42,16 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
     return hidKeysHeld();
 }
 
+char* prompt_text(char* hint) {
+    static char buf[64];
+    SwkbdState swkbd;
+
+    swkbdInit(&swkbd, SWKBD_TYPE_NORMAL, 1, 64);
+    swkbdInputText(&swkbd, &buf[0], 64);
+
+    return &buf[0];
+}
+
 u8 battery_level() {
     u8 level;
     MCUHWC_GetBatteryLevel(&level);
