@@ -16,7 +16,7 @@ StateCache state_cache;
 StateSettings state_settings;
 
 void initialize() {
-    state_cache.image_size = 256;
+    state_cache.image_size = 32;
 
     state_save.image = malloc(
         state_cache.image_size *
