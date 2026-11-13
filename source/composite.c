@@ -61,10 +61,14 @@ void render_image(Framebuffer fb) {
     }
 }
 
-Color color_at(u16 x, u16 y) {
-    Color color = state_save.colors.table[
+Color image_color_at(u16 x, u16 y) {
+    return state_save.colors.table[
         state_save.image[x + y * state_cache.image_size]
     ].as.present.color;
+}
+
+Color color_at(u16 x, u16 y) {
+    Color color = image_color_at(x, y);
     switch (state_cache.current_tool) {
         case TOOL_LINE:
             if (
