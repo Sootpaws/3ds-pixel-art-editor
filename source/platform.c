@@ -52,6 +52,7 @@ u8 battery_level() {
 #else
 
 #include <stddef.h>
+#include <stdio.h>
 #include <SDL3/SDL.h>
 
 #define WINDOW_SCALING 2
@@ -178,6 +179,17 @@ u32 read_input(circlePosition* circle, touchPosition* touch) {
     if (keys[SDL_SCANCODE_ESCAPE]) buttons |= KEY_START;
 
     return buttons;
+}
+
+char* prompt_text(char* hint) {
+    printf("%s\n> ", hint);
+
+    static char buf[64];
+    if (fgets(&buf[0], 64, stdin) == NULL) {
+        // TDOO: Error handling?
+    }
+
+    return &buf[0];
 }
 
 u8 battery_level() {

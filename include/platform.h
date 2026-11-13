@@ -50,6 +50,7 @@ u8* get_framebuffer_bottom();
 void end_frame();
 
 u32 read_input(circlePosition* circle, touchPosition* touch);
+char* prompt_text(char* hint);
 
 // Percentage 0-100
 u8 battery_level();
