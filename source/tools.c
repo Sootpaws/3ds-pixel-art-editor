@@ -1,6 +1,7 @@
 #include "tools.h"
 #include <stdlib.h>
 #include "colors.h"
+#include "disk.h"
 #include "file_picker.h"
 #include "state.h"
 
@@ -27,6 +28,10 @@ void input_tools(
             char* path = input_file_picker(
                 current_touch, touch_active, last_touch_active
             );
+            if (path != NULL) {
+                export(path);
+                file_picker_up();
+            }
             break;
         case TOOL_DRAW:
             s16 start_x = screen_to_image_x(last_touch.px);
