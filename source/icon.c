@@ -7,7 +7,7 @@ void render_icon(Framebuffer fb, u16 x, u16 y, u32 (*icon)[32]) {
         for (u8 ry = 0; ry < 32; ry++) {
             if (
                 ((*icon)[ry] & (1 << (31 - rx))) != 0 &&
-                in_bounds(x + rx, y + ry, SCREEN_BOTTOM_WIDTH, SCREEN_HEIGHT)
+                in_bounds(x + rx, y + ry, fb.width, SCREEN_HEIGHT)
             ) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
                     fb, x + rx, y + ry
@@ -25,7 +25,7 @@ void render_character(Framebuffer fb, u16 x, u16 y, u16 (*character)[16]) {
         for (u8 ry = 0; ry < 16; ry++) {
             if (
                 ((*character)[ry] & (1 << (15 - rx))) != 0 &&
-                in_bounds(x + rx, y + ry, SCREEN_BOTTOM_WIDTH, SCREEN_HEIGHT)
+                in_bounds(x + rx, y + ry, fb.width, SCREEN_HEIGHT)
             ) {
                 FramebufferPixel* pixel = Framebuffer_get_pixel(
                     fb, x + rx, y + ry
