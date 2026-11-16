@@ -1,6 +1,6 @@
 #include "composite.h"
+#include "state.h"
 #include <stdio.h>
-#include <state.h>
 
 void export(char* path) {
     u16 image_size = state_cache.image_size;
