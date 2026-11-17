@@ -1,26 +1,35 @@
 #include "../icon.h"
 #include "../state.h"
 
+/// Width of the status panel
 #define STATUS_SIZE 32
+/// Left edge of the status panel
 #define STATUS_LEFT (SCREEN_TOP_WIDTH - STATUS_SIZE)
+/// Gap between items
 #define ITEM_GAP 4
 
+/// Scaling for various items
 #define BATTERY_SCALE 2
 #define UNDO_SCALE 3
 
+/// Sizes of each item
 #define BATTERY_SIZE (8 * BATTERY_SCALE)
+#define UNDO_SIZE (7 * 2 * UNDO_SCALE)
+#define TOOL_SIZE 32
 #define PIXEL_SIZE 32
 
+/// Top edge of each item
 #define BATTERY_Y ITEM_GAP
 #define UNDO_Y (BATTERY_Y + BATTERY_SIZE + ITEM_GAP)
-#define TOOL_Y (UNDO_Y + 7 * 2 * UNDO_SCALE + ITEM_GAP)
-#define PIXEL_Y (TOOL_Y + 32 + ITEM_GAP)
+#define TOOL_Y (UNDO_Y + UNDO_SIZE + ITEM_GAP)
+#define PIXEL_Y (TOOL_Y + TOOL_SIZE + ITEM_GAP)
 
-void render_battery(Framebuffer fb, u16 x, u16 y);
-void render_undo(Framebuffer fb, u16 x, u16 y);
-void render_pixel_size(Framebuffer fb, u16 x, u16 y);
+static void render_battery(Framebuffer fb, u16 x, u16 y);
+static void render_undo(Framebuffer fb, u16 x, u16 y);
+static void render_pixel_size(Framebuffer fb, u16 x, u16 y);
 
 void render_info(Framebuffer fb) {
+    // Fill background
     for (u16 x = STATUS_LEFT; x < SCREEN_TOP_WIDTH; x++) {
         for (u16 y = 0; y < SCREEN_HEIGHT; y++) {
             FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
@@ -29,13 +38,15 @@ void render_info(Framebuffer fb) {
             pixel->b = 0xa0;
         }
     }
+
+    // Render items
     render_battery(fb, STATUS_LEFT + 3, BATTERY_Y);
     render_undo(fb, STATUS_LEFT + 4, UNDO_Y);
     render_icon(fb, STATUS_LEFT, TOOL_Y, icon_tool[state_cache.current_tool]);
     render_pixel_size(fb, STATUS_LEFT, PIXEL_Y);
 }
 
-void render_battery(Framebuffer fb, u16 x, u16 y) {
+static void render_battery(Framebuffer fb, u16 x, u16 y) {
     u8 level = battery_level();
     for (u8 i = 0; i < 100; i++) {
         u8 rx = 12 - i / 8;
@@ -58,7 +69,7 @@ void render_battery(Framebuffer fb, u16 x, u16 y) {
     }
 }
 
-void render_undo(Framebuffer fb, u16 x, u16 y) {
+static void render_undo(Framebuffer fb, u16 x, u16 y) {
     u8 current = (
         state_cache.undo.current +
         UNDO_BUFFER_SIZE -
@@ -100,7 +111,7 @@ void render_undo(Framebuffer fb, u16 x, u16 y) {
     }
 }
 
-void render_pixel_size(Framebuffer fb, u16 x, u16 y) {
+static void render_pixel_size(Framebuffer fb, u16 x, u16 y) {
     u8 pixel_size = get_zoom_factor() / state_cache.image_size;
     if (pixel_size > PIXEL_SIZE) pixel_size = PIXEL_SIZE;
     if (pixel_size == 0) pixel_size = 1;
