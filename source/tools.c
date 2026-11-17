@@ -1,6 +1,6 @@
 #include "tools.h"
 #include <stdlib.h>
-#include "colors.h"
+#include "panel/color/mod.h"
 #include "disk.h"
 #include "file_picker.h"
 #include "state.h"

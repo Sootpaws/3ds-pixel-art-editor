@@ -1,5 +1,5 @@
 #include <math.h>
-#include "colors.h"
+#include "panel/color/mod.h"
 #include "composite.h"
 #include "file_picker.h"
 #include "state.h"

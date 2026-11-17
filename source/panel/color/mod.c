@@ -1,6 +1,6 @@
-#include "colors.h"
-#include "icon.h"
-#include "state.h"
+#include "mod.h"
+#include "../../icon.h"
+#include "../../state.h"
 
 #define BORDER_MAIN_END (COLOR_BORDER - 1)
 #define BORDER_FRAME_START (COLOR_SIZE - COLOR_BORDER)

@@ -1,7 +1,7 @@
 #ifndef _H_COLORS
 #define _H_COLORS
 
-#include "common.h"
+#include "../../common.h"
 
 #define COLORS_PER_ROW 10
 #define COLOR_SIZE 32

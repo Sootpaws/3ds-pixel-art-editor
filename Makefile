@@ -43,7 +43,7 @@ ifneq ($(strip $(NATIVE)),)
 	TARGET	:=	$(TARGET)-native
 	BUILD	:=	$(BUILD)-native
 endif
-SOURCES		:=	source
+SOURCES		:=	source source/panel source/panel/color
 DATA		:=	data
 INCLUDES	:=	include
 GRAPHICS	:=	gfx
