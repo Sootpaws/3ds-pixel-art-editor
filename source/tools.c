@@ -1,8 +1,8 @@
 #include "tools.h"
 #include <stdlib.h>
 #include "panel/color/mod.h"
+#include "panel/file_picker.h"
 #include "disk.h"
-#include "file_picker.h"
 #include "state.h"
 
 void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y);

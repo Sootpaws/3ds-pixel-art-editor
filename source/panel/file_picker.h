@@ -1,7 +1,7 @@
-#ifndef _H_FILE_PICKER
-#define _H_FILE_PICKER
+#ifndef _H_PANEL_FILE_PICKER
+#define _H_PANEL_FILE_PICKER
 
-#include "common.h"
+#include "../common.h"
 
 /// Returns NULL normally, returns path string pointer on select
 char* input_file_picker(

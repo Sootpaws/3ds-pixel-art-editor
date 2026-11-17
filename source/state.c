@@ -2,7 +2,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include "file_picker.h"
+#include "panel/file_picker.h"
 
 UndoEntry* UndoEntry_alloc();
 void UndoEntry_free(UndoEntry entry);

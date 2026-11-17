@@ -2,8 +2,8 @@
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
-#include "icon.h"
-#include "state.h"
+#include "../icon.h"
+#include "../state.h"
 
 #define LENGTH_MAX (SCREEN_BOTTOM_WIDTH / 16 - 4)
 
