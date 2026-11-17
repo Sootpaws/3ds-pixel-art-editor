@@ -1,5 +1,5 @@
-#include "icon.h"
-#include "state.h"
+#include "../icon.h"
+#include "../state.h"
 
 #define STATUS_SIZE 32
 #define STATUS_LEFT (SCREEN_TOP_WIDTH - STATUS_SIZE)

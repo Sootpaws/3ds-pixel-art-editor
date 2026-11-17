@@ -1,9 +1,9 @@
 #include <math.h>
-#include "panel/color/mod.h"
 #include "composite.h"
 #include "file_picker.h"
+#include "panel/color/mod.h"
+#include "panel/status.h"
 #include "state.h"
-#include "status.h"
 #include "tools.h"
 
 bool input() {
