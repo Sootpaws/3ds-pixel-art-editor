@@ -1,6 +1,6 @@
 #include <math.h>
 #include "panel/colors.h"
-#include "panel/color_picker/mod.h"
+#include "panel/color_editor/mod.h"
 #include "panel/file_picker.h"
 #include "panel/image.h"
 #include "panel/status.h"
@@ -121,7 +121,7 @@ void render() {
         case LAYOUT_COLOR_EDIT:
             render_colors(upper_fb_side);
             render_image(upper_fb_image);
-            render_editor_hex(lower_fb);
+            render_color_editor(lower_fb);
             break;
     }
     render_menu(lower_fb);

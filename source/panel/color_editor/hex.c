@@ -1,15 +1,11 @@
 #include "../../common.h"
 #include "../../icon.h"
-#include "../../state.h"
 
 #define PICKER_SIZE 16
 #define PICKER_BORDER 32
 #define ROW_HEIGHT 48
 
-Color input_editor_hex(
-    Color current_color,
-    touchPosition current_touch
-) {
+Color input_color_editor_hex(Color current_color, touchPosition current_touch) {
     if (
         current_touch.px < PICKER_BORDER ||
         current_touch.py < PICKER_BORDER
@@ -55,10 +51,7 @@ void render_hex_picker(Framebuffer fb, u16 x, u16 y, u8 value) {
     }
 }
 
-void render_editor_hex(Framebuffer fb) {
-    Color current_color = state_save.colors.table[
-        state_cache.current_color
-    ].as.present.color;
+void render_color_editor_hex(Framebuffer fb, Color current_color) {
     for (u8 ci = 0; ci < 4; ci++) {
         for (u8 bi = 0; bi < 2; bi++) {
             u8 value;

@@ -1,6 +1,6 @@
 #include "tools.h"
 #include <stdlib.h>
-#include "panel/color_picker/mod.h"
+#include "panel/color_editor/mod.h"
 #include "panel/colors.h"
 #include "panel/file_picker.h"
 #include "disk.h"
@@ -190,7 +190,7 @@ void input_tools(
                 Color* current_color = &state_save.colors.table[
                     state_cache.current_color
                 ].as.present.color;
-                *current_color = input_editor_hex(
+                *current_color = input_color_editor(
                     *current_color, current_touch
                 );
                 break;
