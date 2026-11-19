@@ -9,6 +9,7 @@
 typedef enum {
     TOOL_ZOOM,
     TOOL_EXPORT,
+    TOOL_FILL,
     TOOL_DRAW,
     TOOL_LINE,
     TOOL_SAMPLE,

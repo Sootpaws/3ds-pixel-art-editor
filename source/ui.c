@@ -96,7 +96,7 @@ void select_menu_misc(Quadrant input_quadrant, bool use_key) {
 void select_menu_draw(Quadrant input_quadrant) {
     switch (input_quadrant) {
         case QUADRANT_UP:
-            // Bucket
+            state_cache.current_tool = TOOL_FILL;
             break;
         case QUADRANT_RIGHT:
             state_cache.current_tool = TOOL_DRAW;

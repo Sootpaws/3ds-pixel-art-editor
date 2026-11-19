@@ -88,8 +88,9 @@ float get_zoom_factor() {
 }
 
 UI_Layout get_layout(Tool current_tool) {
-    switch (state_cache.current_tool) {
+    switch (current_tool) {
         case TOOL_ZOOM:
+        case TOOL_FILL:
         case TOOL_DRAW:
         case TOOL_LINE:
         case TOOL_SAMPLE:

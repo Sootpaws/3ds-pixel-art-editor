@@ -7,6 +7,7 @@
 #include "state.h"
 
 void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
+void flood_fill(s16 x, s16 y, u8 replace);
 u16 color_position(u16 px, u16 py);
 
 void input_tools(
@@ -32,6 +33,20 @@ void input_tools(
             if (path != NULL) {
                 export(path);
                 file_picker_up();
+            }
+            break;
+        case TOOL_FILL:
+            if (touch_active) {
+                s16 x = screen_to_image_x(current_touch.px);
+                s16 y = screen_to_image_y(current_touch.py);
+                if (in_bounds(x, y, state_cache.image_size, state_cache.image_size)) {
+                    u8 replace = state_save.image[x + y * state_cache.image_size];
+                    if (replace != state_cache.current_color) {
+                        start_action();
+                        flood_fill(x, y, replace);
+                        end_action();
+                    }
+                }
             }
             break;
         case TOOL_DRAW:
@@ -218,6 +233,19 @@ void draw_line(s16 start_x, s16 start_y, s16 end_x, s16 end_y) {
             error = error + dx;
             y += y_advance;
         }
+    }
+}
+
+void flood_fill(s16 x, s16 y, u8 replace) {
+    if (
+        in_bounds(x, y, state_cache.image_size, state_cache.image_size) &&
+        state_save.image[x + y * state_cache.image_size] == replace
+    ) {
+        set_pixel(x, y);
+        flood_fill(x + 1, y, replace);
+        flood_fill(x - 1, y, replace);
+        flood_fill(x, y + 1, replace);
+        flood_fill(x, y - 1, replace);
     }
 }
 
