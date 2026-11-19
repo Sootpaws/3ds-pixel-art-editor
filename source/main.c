@@ -1,8 +1,8 @@
 #include <math.h>
-#include "composite.h"
 #include "panel/colors.h"
 #include "panel/color_picker/mod.h"
 #include "panel/file_picker.h"
+#include "panel/image.h"
 #include "panel/status.h"
 #include "state.h"
 #include "tools.h"
