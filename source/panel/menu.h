@@ -1,7 +1,7 @@
 #ifndef _H_UI
 #define _H_UI
 
-#include "common.h"
+#include "../common.h"
 
 typedef enum {
     MENU_MAIN,

@@ -2,8 +2,8 @@
 #define _H_STATE
 
 #include <stddef.h>
-#include "ui.h"
 #include "panel/color_editor/mod.h"
+#include "panel/menu.h"
 
 #define UNDO_BUFFER_SIZE 64
 

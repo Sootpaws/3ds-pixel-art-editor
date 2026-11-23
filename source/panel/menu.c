@@ -1,7 +1,7 @@
-#include "ui.h"
+#include "menu.h"
 #include <math.h>
-#include "icon.h"
-#include "state.h"
+#include "../icon.h"
+#include "../state.h"
 
 void select_menu_main(Quadrant input_quadrant);
 void select_menu_misc(Quadrant input_quadrant, bool use_key);
