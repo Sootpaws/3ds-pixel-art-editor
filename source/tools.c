@@ -16,9 +16,9 @@ void input_tools(
     bool touch_active, bool last_touch_active,
     s16 drag_x, s16 drag_y
 ) {
-    touch_active &= use_tool;
+    bool tool_active = touch_active && use_tool;
     last_touch_active &= last_use_tool;
-    if (touch_active && !last_touch_active) {
+    if (tool_active && !last_touch_active) {
         state_cache.input.drag_start = current_touch;
     }
 
@@ -28,7 +28,7 @@ void input_tools(
             break;
         case TOOL_EXPORT:
             char* path = input_file_picker(
-                current_touch, touch_active, last_touch_active
+                current_touch, tool_active, last_touch_active
             );
             if (path != NULL) {
                 export(path);
@@ -36,7 +36,7 @@ void input_tools(
             }
             break;
         case TOOL_FILL:
-            if (touch_active) {
+            if (tool_active) {
                 s16 x = screen_to_image_x(current_touch.px);
                 s16 y = screen_to_image_y(current_touch.py);
                 if (in_bounds(x, y, state_cache.image_size, state_cache.image_size)) {
@@ -54,17 +54,17 @@ void input_tools(
             s16 start_y = screen_to_image_y(last_touch.py);
             s16 end_x = screen_to_image_x(current_touch.px);
             s16 end_y = screen_to_image_y(current_touch.py);
-            if (touch_active && last_touch_active) {
+            if (tool_active && last_touch_active) {
                 draw_line(start_x, start_y, end_x, end_y);
-            } else if (touch_active && !last_touch_active) {
+            } else if (tool_active && !last_touch_active) {
                 start_action();
                 draw_line(end_x, end_y, end_x, end_y);
-            } else if (!touch_active && last_touch_active) {
+            } else if (!tool_active && last_touch_active) {
                 end_action();
             }
             break;
         case TOOL_LINE:
-            if (!touch_active && last_touch_active) {
+            if (!tool_active && last_touch_active) {
                 s16 start_x = screen_to_image_x(state_cache.input.drag_start.px);
                 s16 start_y = screen_to_image_y(state_cache.input.drag_start.py);
                 s16 end_x = screen_to_image_x(last_touch.px);
@@ -75,7 +75,7 @@ void input_tools(
             }
             break;
         case TOOL_SAMPLE:
-            if (touch_active) {
+            if (tool_active) {
                 s16 x = screen_to_image_x(current_touch.px);
                 s16 y = screen_to_image_y(current_touch.py);
                 if (in_bounds(x, y, state_cache.image_size, state_cache.image_size)) {
@@ -84,7 +84,7 @@ void input_tools(
             }
             break;
         case TOOL_COLOR_SLIDE:
-            if (!touch_active && last_touch_active) {
+            if (!tool_active && last_touch_active) {
                 s16 start_index = color_position(
                     state_cache.input.drag_start.px,
                     state_cache.input.drag_start.py
@@ -97,7 +97,7 @@ void input_tools(
             // TODO: Editor picker
             break;
         case TOOL_COLOR_COPY:
-            if (touch_active && !last_touch_active) {
+            if (tool_active && !last_touch_active) {
                 u16 index = color_at_display(
                     color_position(current_touch.px, current_touch.py)
                 );
@@ -119,7 +119,7 @@ void input_tools(
             }
             break;
         case TOOL_COLOR_SELECT:
-            if (touch_active && !last_touch_active) {
+            if (tool_active && !last_touch_active) {
                 u16 index = color_at_display(
                     color_position(current_touch.px, current_touch.py)
                 );
@@ -129,7 +129,7 @@ void input_tools(
             }
             break;
         case TOOL_COLOR_MOVE:
-            if (!touch_active && last_touch_active) {
+            if (!tool_active && last_touch_active) {
                 s16 start_index = color_position(
                     state_cache.input.drag_start.px,
                     state_cache.input.drag_start.py
@@ -139,12 +139,12 @@ void input_tools(
             }
             break;
         case TOOL_COLOR_ADD:
-            if (touch_active && !last_touch_active) {
+            if (tool_active && !last_touch_active) {
                 add_color(color_position(current_touch.px, current_touch.py));
             }
             break;
         case TOOL_COLOR_REMOVE:
-            if (touch_active && !last_touch_active) {
+            if (tool_active && !last_touch_active) {
                 remove_color(color_position(current_touch.px, current_touch.py));
             }
             break;
@@ -187,12 +187,14 @@ void input_tools(
                 }
                 break;
             case LAYOUT_COLOR_EDIT:
-                Color* current_color = &state_save.colors.table[
-                    state_cache.current_color
-                ].as.present.color;
-                *current_color = input_color_editor(
-                    *current_color, current_touch
-                );
+                if (touch_active) {
+                    Color* current_color = &state_save.colors.table[
+                        state_cache.current_color
+                    ].as.present.color;
+                    *current_color = input_color_editor(
+                        *current_color, current_touch
+                    );
+                }
                 break;
         }
     }
