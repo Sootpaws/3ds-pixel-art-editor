@@ -62,13 +62,13 @@ void initialize() {
     state_cache.undo.start = 0;
     state_cache.undo.end = 0;
     state_cache.undo.current = 0;
-    state_cache.draw_view.x = -state_cache.image_size / 2;
-    state_cache.draw_view.y = -state_cache.image_size / 2;
-    state_cache.draw_view.zoom = 500;
-    state_cache.color_scroll = 0;
-    state_cache.file_picker.current_path = malloc(sizeof(char) * 2);
-    strcpy(state_cache.file_picker.current_path, "/");
-    state_cache.file_picker.entries = malloc(sizeof(char*) * 8);
+    state_cache.panel.image.x = -state_cache.image_size / 2;
+    state_cache.panel.image.y = -state_cache.image_size / 2;
+    state_cache.panel.image.zoom = 500;
+    state_cache.panel.colors.scroll = 0;
+    state_cache.panel.file_picker.current_path = malloc(sizeof(char) * 2);
+    strcpy(state_cache.panel.file_picker.current_path, "/");
+    state_cache.panel.file_picker.entries = malloc(sizeof(char*) * 8);
     file_picker_scan();
     state_cache.input.last_use_key = false;
     state_cache.input.last_use_tool = false;
@@ -84,7 +84,7 @@ void initialize() {
 }
 
 float get_zoom_factor() {
-    return exp2(state_cache.draw_view.zoom / state_settings.zoom_sensitivity);
+    return exp2(state_cache.panel.image.zoom / state_settings.zoom_sensitivity);
 }
 
 UI_Layout get_layout(Tool current_tool) {

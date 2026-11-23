@@ -113,24 +113,30 @@ typedef struct {
         u8 current;
     } undo;
 
-    /// Drawing view parameters
+    /// Panel-specific state
     struct {
-        float x;
-        float y;
-        /// Raw zoom accumulator, use get_zoom_factor for the
-        /// actual scaling factor
-        u32 zoom;
-    } draw_view;
+        /// Color panel
+        struct {
+            u16 scroll;
+        } colors;
 
-    u16 color_scroll;
+        /// File picker panel
+        struct {
+            char* current_path;
+            char** entries;
+            size_t count;
+            u16 scroll;
+        } file_picker;
 
-    /// File picker state
-    struct {
-        char* current_path;
-        char** entries;
-        size_t count;
-        u16 scroll;
-    } file_picker;
+        /// Image panel
+        struct {
+            float x;
+            float y;
+            /// Raw zoom accumulator, use get_zoom_factor for the
+            /// actual scaling factor
+            u32 zoom;
+        } image;
+    } panel;
 
     /// Input tracking data
     struct {

@@ -24,7 +24,7 @@ void input_tools(
 
     switch (state_cache.current_tool) {
         case TOOL_ZOOM:
-            if (use_tool) state_cache.draw_view.zoom -= drag_y;
+            if (use_tool) state_cache.panel.image.zoom -= drag_y;
             break;
         case TOOL_EXPORT:
             char* path = input_file_picker(
@@ -154,24 +154,24 @@ void input_tools(
         switch (get_layout(state_cache.current_tool)) {
             case LAYOUT_IMAGE:
                 float base_move = state_cache.image_size / get_zoom_factor();
-                state_cache.draw_view.x += drag_x * base_move;
-                state_cache.draw_view.y += drag_y * base_move;
+                state_cache.panel.image.x += drag_x * base_move;
+                state_cache.panel.image.y += drag_y * base_move;
                 break;
             case LAYOUT_EXPORT:
-                if (drag_y > 0 && state_cache.file_picker.scroll < drag_y) {
-                    state_cache.file_picker.scroll = 0;
+                if (drag_y > 0 && state_cache.panel.file_picker.scroll < drag_y) {
+                    state_cache.panel.file_picker.scroll = 0;
                 } else {
-                    state_cache.file_picker.scroll -= drag_y;
+                    state_cache.panel.file_picker.scroll -= drag_y;
                 }
-                u16 max_scroll = state_cache.file_picker.count * 16;
-                if (state_cache.file_picker.scroll > max_scroll)
-                    state_cache.file_picker.scroll = max_scroll;
+                u16 max_scroll = state_cache.panel.file_picker.count * 16;
+                if (state_cache.panel.file_picker.scroll > max_scroll)
+                    state_cache.panel.file_picker.scroll = max_scroll;
                 break;
             case LAYOUT_COLOR:
-                if (drag_y > 0 && state_cache.color_scroll < drag_y) {
-                    state_cache.color_scroll = 0;
+                if (drag_y > 0 && state_cache.panel.colors.scroll < drag_y) {
+                    state_cache.panel.colors.scroll = 0;
                 } else {
-                    state_cache.color_scroll -= drag_y;
+                    state_cache.panel.colors.scroll -= drag_y;
                 }
                 // TODO: cache this maybe?
                 if (drag_y != 0) {
@@ -182,8 +182,8 @@ void input_tools(
                     }
                     u16 max_scroll = max_display /
                         (SCREEN_BOTTOM_WIDTH / COLOR_SIZE) * COLOR_SIZE;
-                    if (state_cache.color_scroll > max_scroll)
-                        state_cache.color_scroll = max_scroll;
+                    if (state_cache.panel.colors.scroll > max_scroll)
+                        state_cache.panel.colors.scroll = max_scroll;
                 }
                 break;
             case LAYOUT_COLOR_EDIT:
@@ -253,5 +253,5 @@ void flood_fill(s16 x, s16 y, u8 replace) {
 
 u16 color_position(u16 px, u16 py) {
     return px / COLOR_SIZE +
-        (py + state_cache.color_scroll) / COLOR_SIZE * COLORS_PER_ROW;
+        (py + state_cache.panel.colors.scroll) / COLOR_SIZE * COLORS_PER_ROW;
 }

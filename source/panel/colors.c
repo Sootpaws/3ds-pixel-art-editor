@@ -15,7 +15,7 @@ void render_colors(Framebuffer fb) {
         }
         s16 start_x = entry->display_index % colors_per_row * COLOR_SIZE;
         s16 start_y = entry->display_index / colors_per_row * COLOR_SIZE -
-            state_cache.color_scroll *
+            state_cache.panel.colors.scroll *
             ((SCREEN_BOTTOM_WIDTH / COLOR_SIZE) / (fb.width / COLOR_SIZE));
         if (start_y + COLOR_SIZE < 0 || start_y > SCREEN_HEIGHT) continue;
         bool active = state_cache.current_color == i;

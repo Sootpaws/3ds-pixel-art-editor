@@ -11,19 +11,19 @@ char* input_file_picker(
     touchPosition current_touch, bool touch_active, bool last_touch_active
 ) {
     if (touch_active && !last_touch_active) {
-        u16 index = current_touch.py + state_cache.file_picker.scroll;
+        u16 index = current_touch.py + state_cache.panel.file_picker.scroll;
         if (index < 32) {
             if (current_touch.px < 32) {
                 file_picker_up();
             } else if (current_touch.px > SCREEN_BOTTOM_WIDTH - 32) {
-                return state_cache.file_picker.current_path;
+                return state_cache.panel.file_picker.current_path;
             } else {
                 file_picker_cd(prompt_text("Extend path"));
             }
         } else {
             index = (index - 32) / 16;
-            if (index < state_cache.file_picker.count) {
-                file_picker_cd(state_cache.file_picker.entries[index]);
+            if (index < state_cache.panel.file_picker.count) {
+                file_picker_cd(state_cache.panel.file_picker.entries[index]);
             }
         }
     }
@@ -31,8 +31,8 @@ char* input_file_picker(
 }
 
 void render_file_picker(Framebuffer fb) {
-    s16 y = -state_cache.file_picker.scroll;
-    char* current_path = state_cache.file_picker.current_path;
+    s16 y = -state_cache.panel.file_picker.scroll;
+    char* current_path = state_cache.panel.file_picker.current_path;
 
     // Prioritize displaying end of path when too long
     size_t current_length = strlen(current_path);
@@ -55,8 +55,8 @@ void render_file_picker(Framebuffer fb) {
     y += 32;
 
     // Render contents
-    for (size_t i = 0; i < state_cache.file_picker.count; i++) {
-        render_text(fb, 0, y, state_cache.file_picker.entries[i]);
+    for (size_t i = 0; i < state_cache.panel.file_picker.count; i++) {
+        render_text(fb, 0, y, state_cache.panel.file_picker.entries[i]);
         y += 16;
     }
 }
@@ -64,55 +64,55 @@ void render_file_picker(Framebuffer fb) {
 void file_picker_cd(char* name) {
     u8 slash_add = 1;
     if (
-        state_cache.file_picker.current_path[0] == '/' &&
-        state_cache.file_picker.current_path[1] == 0
+        state_cache.panel.file_picker.current_path[0] == '/' &&
+        state_cache.panel.file_picker.current_path[1] == 0
     ) slash_add = 0;
-    state_cache.file_picker.current_path = realloc(
-        state_cache.file_picker.current_path,
-        strlen(state_cache.file_picker.current_path) + slash_add
+    state_cache.panel.file_picker.current_path = realloc(
+        state_cache.panel.file_picker.current_path,
+        strlen(state_cache.panel.file_picker.current_path) + slash_add
         + strlen(name) + 2
     );
-    if (slash_add != 0) strcat(state_cache.file_picker.current_path, "/");
-    strcat(state_cache.file_picker.current_path, name);
+    if (slash_add != 0) strcat(state_cache.panel.file_picker.current_path, "/");
+    strcat(state_cache.panel.file_picker.current_path, name);
     file_picker_scan();
 }
 
 void file_picker_up() {
-    size_t length = strlen(state_cache.file_picker.current_path);
-    while (state_cache.file_picker.current_path[length] != '/') length--;
+    size_t length = strlen(state_cache.panel.file_picker.current_path);
+    while (state_cache.panel.file_picker.current_path[length] != '/') length--;
     if (length == 0) length = 1;
-    state_cache.file_picker.current_path = realloc(
-        state_cache.file_picker.current_path, length + 1
+    state_cache.panel.file_picker.current_path = realloc(
+        state_cache.panel.file_picker.current_path, length + 1
     );
-    state_cache.file_picker.current_path[length] = 0;
+    state_cache.panel.file_picker.current_path[length] = 0;
     file_picker_scan();
 }
 
 void file_picker_scan() {
-    for (size_t i = 0; i < state_cache.file_picker.count; i++) {
-        free(state_cache.file_picker.entries[i]);
+    for (size_t i = 0; i < state_cache.panel.file_picker.count; i++) {
+        free(state_cache.panel.file_picker.entries[i]);
     }
 
-    state_cache.file_picker.count = 0;
+    state_cache.panel.file_picker.count = 0;
     struct dirent* entry = NULL;
-    DIR* dir = opendir(state_cache.file_picker.current_path);
+    DIR* dir = opendir(state_cache.panel.file_picker.current_path);
     if (dir != NULL) {
         while ((entry = readdir(dir))) {
             if (
                 strcmp(entry->d_name, ".") == 0 ||
                 strcmp(entry->d_name, "..") == 0
             ) continue;
-            state_cache.file_picker.count++;
+            state_cache.panel.file_picker.count++;
         }
         closedir(dir);
-        dir = opendir(state_cache.file_picker.current_path);
+        dir = opendir(state_cache.panel.file_picker.current_path);
     }
 
-    state_cache.file_picker.entries = realloc(
-        state_cache.file_picker.entries,
-        sizeof(char*) * state_cache.file_picker.count
+    state_cache.panel.file_picker.entries = realloc(
+        state_cache.panel.file_picker.entries,
+        sizeof(char*) * state_cache.panel.file_picker.count
     );
-    for (size_t i = 0; i < state_cache.file_picker.count; i++) {
+    for (size_t i = 0; i < state_cache.panel.file_picker.count; i++) {
         entry = readdir(dir);
         if (
             strcmp(entry->d_name, ".") == 0 ||
@@ -121,10 +121,10 @@ void file_picker_scan() {
             i--;
             continue;
         }
-        state_cache.file_picker.entries[i] = malloc(strlen(entry->d_name) + 1);
-        strcpy(state_cache.file_picker.entries[i], entry->d_name);
+        state_cache.panel.file_picker.entries[i] = malloc(strlen(entry->d_name) + 1);
+        strcpy(state_cache.panel.file_picker.entries[i], entry->d_name);
     }
     if (dir != NULL) closedir(dir);
 
-    state_cache.file_picker.scroll = 0;
+    state_cache.panel.file_picker.scroll = 0;
 }

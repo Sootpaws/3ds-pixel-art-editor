@@ -5,13 +5,13 @@
 s16 screen_to_image_x(u16 screen_x) {
     return (screen_x - SCREEN_BOTTOM_WIDTH / 2) *
         state_cache.image_size / get_zoom_factor() -
-        state_cache.draw_view.x;
+        state_cache.panel.image.x;
 }
 
 s16 screen_to_image_y(u16 screen_y) {
     return (screen_y - SCREEN_HEIGHT / 2) *
         state_cache.image_size / get_zoom_factor() -
-        state_cache.draw_view.y;
+        state_cache.panel.image.y;
 }
 
 float get_circle_magnitude(circlePosition circle) {

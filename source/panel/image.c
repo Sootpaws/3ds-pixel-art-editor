@@ -17,7 +17,7 @@ void render_image(Framebuffer fb) {
     }
     // X loop
     s16 error_x = error;
-    s16 fx = state_cache.draw_view.x * get_zoom_factor() / image_size +
+    s16 fx = state_cache.panel.image.x * get_zoom_factor() / image_size +
         fb.width / 2;
     for (u16 ix = 0; ix < image_size; ix++) {
         // X stepping
@@ -29,7 +29,7 @@ void render_image(Framebuffer fb) {
         // Y loop
         if (fx + length_x >= 0 && fx < fb.width) {
             s16 error_y = error;
-            s16 fy = state_cache.draw_view.y * get_zoom_factor() / image_size +
+            s16 fy = state_cache.panel.image.y * get_zoom_factor() / image_size +
                 SCREEN_HEIGHT / 2;
             for (u16 iy = 0; iy < image_size; iy++) {
                 // Y stepping
