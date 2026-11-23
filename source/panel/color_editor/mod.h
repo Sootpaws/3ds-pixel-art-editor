@@ -3,6 +3,11 @@
 
 #include "../../common.h"
 
+typedef enum {
+    EDITOR_HEX,
+    EDITOR_HSV,
+} ColorEditor;
+
 Color input_color_editor(Color current_color, touchPosition current_touch);
 void render_color_editor(Framebuffer fb);
 

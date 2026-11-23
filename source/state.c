@@ -62,14 +62,15 @@ void initialize() {
     state_cache.undo.start = 0;
     state_cache.undo.end = 0;
     state_cache.undo.current = 0;
-    state_cache.panel.image.x = -state_cache.image_size / 2;
-    state_cache.panel.image.y = -state_cache.image_size / 2;
-    state_cache.panel.image.zoom = 500;
+    state_cache.panel.color_editor.editor = EDITOR_HSV;
     state_cache.panel.colors.scroll = 0;
     state_cache.panel.file_picker.current_path = malloc(sizeof(char) * 2);
     strcpy(state_cache.panel.file_picker.current_path, "/");
     state_cache.panel.file_picker.entries = malloc(sizeof(char*) * 8);
     file_picker_scan();
+    state_cache.panel.image.x = -state_cache.image_size / 2;
+    state_cache.panel.image.y = -state_cache.image_size / 2;
+    state_cache.panel.image.zoom = 500;
     state_cache.input.last_use_key = false;
     state_cache.input.last_use_tool = false;
     state_cache.input.last_touch.px = 0;

@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include "ui.h"
+#include "panel/color_editor/mod.h"
 
 #define UNDO_BUFFER_SIZE 64
 
@@ -115,7 +116,12 @@ typedef struct {
 
     /// Panel-specific state
     struct {
-        /// Color panel
+        /// Color editor panel
+        struct {
+            ColorEditor editor;
+        } color_editor;
+
+        /// Colors panel
         struct {
             u16 scroll;
         } colors;

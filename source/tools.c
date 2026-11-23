@@ -94,7 +94,13 @@ void input_tools(
             }
             break;
         case TOOL_COLOR_EDIT:
-            // TODO: Editor picker
+            if (tool_active) {
+                if (current_touch.px < SCREEN_BOTTOM_WIDTH / 2) {
+                    state_cache.panel.color_editor.editor = EDITOR_HSV;
+                } else {
+                    state_cache.panel.color_editor.editor = EDITOR_HEX;
+                }
+            }
             break;
         case TOOL_COLOR_COPY:
             if (tool_active && !last_touch_active) {
