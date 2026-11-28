@@ -104,7 +104,6 @@ typedef struct {
     u16 current_color;
     Tool current_tool;
     Tool last_tool;
-    Menu current_menu;
 
     /// Undo history
     struct {
@@ -142,6 +141,11 @@ typedef struct {
             /// actual scaling factor
             u32 zoom;
         } image;
+
+        /// Menu panel
+        struct {
+            Menu current;
+        } menu;
     } panel;
 
     /// Input tracking data

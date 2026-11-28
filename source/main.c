@@ -11,7 +11,7 @@ bool input() {
     touchPosition current_touch;
     circlePosition current_circle;
     u32 keys = read_input(&current_circle, &current_touch);
-    bool in_menu = state_cache.current_menu != MENU_NONE;
+    bool in_menu = state_cache.panel.menu.current != MENU_NONE;
 
     if (keys & KEY_START) return true;
     bool last_use_tool = state_cache.input.last_use_tool;

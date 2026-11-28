@@ -58,7 +58,6 @@ void initialize() {
     state_cache.current_color = 0;
     state_cache.current_tool = TOOL_ZOOM;
     state_cache.last_tool = TOOL_ZOOM;
-    state_cache.current_menu = MENU_NONE;
     state_cache.undo.start = 0;
     state_cache.undo.end = 0;
     state_cache.undo.current = 0;
@@ -71,6 +70,7 @@ void initialize() {
     state_cache.panel.image.x = -state_cache.image_size / 2;
     state_cache.panel.image.y = -state_cache.image_size / 2;
     state_cache.panel.image.zoom = 500;
+    state_cache.panel.menu.current = MENU_NONE;
     state_cache.input.last_use_key = false;
     state_cache.input.last_use_tool = false;
     state_cache.input.last_touch.px = 0;

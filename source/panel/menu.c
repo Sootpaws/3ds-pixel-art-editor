@@ -3,10 +3,12 @@
 #include "../icon.h"
 #include "../state.h"
 
-void select_menu_main(Quadrant input_quadrant);
-void select_menu_misc(Quadrant input_quadrant, bool use_key);
-void select_menu_draw(Quadrant input_quadrant);
-void select_menu_color(Quadrant input_quadrant, bool use_key);
+#define self state_cache.panel.menu
+
+static void select_menu_main(Quadrant input_quadrant);
+static void select_menu_misc(Quadrant input_quadrant, bool use_key);
+static void select_menu_draw(Quadrant input_quadrant);
+static void select_menu_color(Quadrant input_quadrant, bool use_key);
 
 void input_menu(
     float circle_magnitude,
@@ -15,8 +17,8 @@ void input_menu(
     bool use_key
 ) {
     if (circle_magnitude > 0.1) {
-        if (state_cache.current_menu == MENU_NONE)
-            state_cache.current_menu = MENU_MAIN;
+        if (self.current == MENU_NONE)
+            self.current = MENU_MAIN;
     } else {
         // Check for end of menu input
         if (last_circle_magnitude > 0.1) {
@@ -25,8 +27,8 @@ void input_menu(
                 -last_circle.dy,
                 -1 // Slightly overlapping quadrants, no boundary gaps
             );
-            bool exit_menu = state_cache.current_menu != MENU_MAIN;
-            switch (state_cache.current_menu) {
+            bool exit_menu = self.current != MENU_MAIN;
+            switch (self.current) {
                 case MENU_MAIN:
                     select_menu_main(input_quadrant);
                     break;
@@ -42,26 +44,26 @@ void input_menu(
                     // Should be impossible
                     break;
             }
-            if (exit_menu) state_cache.current_menu = MENU_NONE;
+            if (exit_menu) self.current = MENU_NONE;
         }
     }
 }
 
-void select_menu_main(Quadrant input_quadrant) {
+static void select_menu_main(Quadrant input_quadrant) {
     switch (input_quadrant) {
         case QUADRANT_UP:
             // / Layers
-            state_cache.current_menu = MENU_MISC;
+            self.current = MENU_MISC;
             break;
         case QUADRANT_RIGHT:
-            state_cache.current_menu = MENU_DRAW;
+            self.current = MENU_DRAW;
             break;
         case QUADRANT_DOWN:
-            state_cache.current_menu = MENU_COLOR;
+            self.current = MENU_COLOR;
             break;
         case QUADRANT_LEFT:
             // Select
-            state_cache.current_menu = MENU_NONE;
+            self.current = MENU_NONE;
             break;
         case QUADRANT_BOUNDARY:
             // Should be impossible
@@ -69,7 +71,7 @@ void select_menu_main(Quadrant input_quadrant) {
     }
 }
 
-void select_menu_misc(Quadrant input_quadrant, bool use_key) {
+static void select_menu_misc(Quadrant input_quadrant, bool use_key) {
     switch (input_quadrant) {
         case QUADRANT_UP:
             state_cache.current_tool = TOOL_ZOOM;
@@ -93,7 +95,7 @@ void select_menu_misc(Quadrant input_quadrant, bool use_key) {
     }
 }
 
-void select_menu_draw(Quadrant input_quadrant) {
+static void select_menu_draw(Quadrant input_quadrant) {
     switch (input_quadrant) {
         case QUADRANT_UP:
             state_cache.current_tool = TOOL_FILL;
@@ -113,7 +115,7 @@ void select_menu_draw(Quadrant input_quadrant) {
     }
 }
 
-void select_menu_color(Quadrant input_quadrant, bool use_key) {
+static void select_menu_color(Quadrant input_quadrant, bool use_key) {
     switch (input_quadrant) {
         case QUADRANT_UP:
             if (!use_key) {
@@ -172,7 +174,7 @@ void select_menu_color(Quadrant input_quadrant, bool use_key) {
 */
 
 void render_menu(Framebuffer fb) {
-    if (state_cache.current_menu == MENU_NONE) return;
+    if (self.current == MENU_NONE) return;
 
     // Menu parameters
     u16 outer_radius = 100;
@@ -249,7 +251,7 @@ void render_menu(Framebuffer fb) {
     u16 base_y = center_y - 16;
     u8 entry = 0;
     if (state_cache.input.last_use_key) entry += 4;
-    u32 (*(*icons)[8])[32] = &icon_menu[state_cache.current_menu];
+    u32 (*(*icons)[8])[32] = &icon_menu[self.current];
     render_icon(fb, base_x, base_y - offset_up, (*icons)[entry + 0]);
     render_icon(fb, base_x + offset_right, base_y, (*icons)[entry + 1]);
     render_icon(fb, base_x, base_y + offset_down, (*icons)[entry + 2]);
