@@ -42,41 +42,60 @@ void render_color_editor_hsv(Framebuffer fb, Color current_color) {
     rgb_to_hsv(current_color, &h, &s, &v);
 
     // SV
-    for (u8 s = 0; s < SV_SIZE; s++) {
-        for (u8 vi = 0; vi < SV_SIZE; vi++) {
-            FramebufferPixel* pixel = Framebuffer_get_pixel(fb, s, vi);
-            Color rgb = hsv_to_rgb(
-                h,
-                s / (float)SV_SIZE,
-                1.0 - vi / (float)SV_SIZE
-            );
-            pixel->r = rgb.r;
-            pixel->g = rgb.g;
-            pixel->b = rgb.b;
+    Color full_rgb = hsv_to_rgb(h, 1.0, 1.0);
+    float full_r = full_rgb.r;
+    float full_g = full_rgb.g;
+    float full_b = full_rgb.b;
+    float delta_r_v = full_r / SV_SIZE;
+    float delta_g_v = full_g / SV_SIZE;
+    float delta_b_v = full_b / SV_SIZE;
+    float grayscale = 255.0;
+    for (u8 y = 0; y < SV_SIZE; y++) {
+        float r = grayscale;
+        float g = grayscale;
+        float b = grayscale;
+        float delta_r_s = (grayscale - full_r) / SV_SIZE;
+        float delta_g_s = (grayscale - full_g) / SV_SIZE;
+        float delta_b_s = (grayscale - full_b) / SV_SIZE;
+        for (u8 x = 0; x < SV_SIZE; x++) {
+            FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, y);
+            pixel->r = r;
+            pixel->g = g;
+            pixel->b = b;
+            r -= delta_r_s;
+            g -= delta_g_s;
+            b -= delta_b_s;
         }
+        full_r -= delta_r_v;
+        full_g -= delta_g_v;
+        full_b -= delta_b_v;
+        grayscale -= 1.0;
     }
 
     // H/A
     for (u8 v = 0; v < HA_HEIGHT; v++) {
+        Color h = hsv_to_rgb(
+            v / (float)HA_HEIGHT * 360.0,
+            1.0,
+            1.0
+        );
+        Color a;
+        a.r = v;
+        a.g = v;
+        a.b = v;
+
         for (u16 x = SV_SIZE; x < SCREEN_BOTTOM_WIDTH; x++) {
             FramebufferPixel* pixel = Framebuffer_get_pixel(fb, x, v);
 
-            Color rgb;
             if (x < HA_SPLIT) {
-                rgb = hsv_to_rgb(
-                    v / (float)HA_HEIGHT * 360.0,
-                    1.0,
-                    1.0
-                );
+                pixel->r = h.r;
+                pixel->g = h.g;
+                pixel->b = h.b;
             } else {
-                rgb.r = v;
-                rgb.g = v;
-                rgb.b = v;
+                pixel->r = a.r;
+                pixel->g = a.g;
+                pixel->b = a.b;
             }
-
-            pixel->r = rgb.r;
-            pixel->g = rgb.g;
-            pixel->b = rgb.b;
         }
     }
 }
