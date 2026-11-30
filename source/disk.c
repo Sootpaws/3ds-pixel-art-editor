@@ -18,7 +18,7 @@ void export(char* path) {
         (bmp_size >> 16) & 0xff,
         (bmp_size >> 24) & 0xff,    // File size
         0x00, 0x00, 0x00, 0x00,     // Reserved 1 and 2
-        0x40, 0x00, 0x00, 0x00,// Pixel start index
+        0x40, 0x00, 0x00, 0x00,     // Pixel start index
 
         // BITMAPINFOHEADER
         0x28, 0x00, 0x00, 0x00,     // Header size

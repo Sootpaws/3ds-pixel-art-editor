@@ -39,7 +39,8 @@ typedef struct {
 } touchPosition;
 
 #endif
-#endif
+
+// Platform abstraction functions
 
 void platform_setup();
 void platform_exit();
@@ -54,3 +55,5 @@ char* prompt_text(char* hint);
 
 // Percentage 0-100
 u8 battery_level();
+
+#endif
