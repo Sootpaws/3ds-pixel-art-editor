@@ -1,257 +1,105 @@
-#---------------------------------------------------------------------------------
 .SUFFIXES:
-#---------------------------------------------------------------------------------
+.NOTINTERMEDIATE:
+SHELL 		:=	/usr/bin/env bash
+SILENTMSG	:=	@echo
 
-ifeq ($(strip $(DEVKITARM)),)
-$(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>devkitARM")
+CTRULIB		?=	$(DEVKITPRO)/libctru
+DEVKITPATH	?=	$(DEVKITPRO)
+
+ifeq ($(V),1)
+    SILENTCMD	:=
+else
+    SILENTCMD	:=	@
 endif
 
-TOPDIR ?= $(CURDIR)
-NATIVE_CC := $(CC)
-NATIVE_NM := $(NM)
-include $(DEVKITARM)/3ds_rules
-ifneq ($(strip $(NATIVE)),)
-	CC := $(NATIVE_CC)
-	NM := $(NATIVE_NM)
-endif
 
-#---------------------------------------------------------------------------------
-# TARGET is the name of the output
-# BUILD is the directory where object files & intermediate files will be placed
-# SOURCES is a list of directories containing source code
-# DATA is a list of directories containing data files
-# INCLUDES is a list of directories containing header files
-# GRAPHICS is a list of directories containing graphics files
-# GFXBUILD is the directory where converted graphics files will be placed
-#   If set to $(BUILD), it will statically link in the converted
-#   files as if they were data files.
-#
-# NO_SMDH: if set to anything, no SMDH file is generated.
-# ROMFS is the directory which contains the RomFS, relative to the Makefile (Optional)
-# APP_TITLE is the name of the app stored in the SMDH file (Optional)
-# APP_DESCRIPTION is the description of the app stored in the SMDH file (Optional)
-# APP_AUTHOR is the author of the app stored in the SMDH file (Optional)
-# ICON is the filename of the icon (.png), relative to the project folder.
-#   If not set, it attempts to use one of the following (in this order):
-#     - <Project name>.png
-#     - icon.png
-#     - <libctru folder>/default_icon.png
-#---------------------------------------------------------------------------------
-TARGET		:=	$(notdir $(CURDIR))
+NAME			:=	pixel-art-editor
+APP_TITLE		:=	3DS Pixel Art Editor
+APP_DESCRIPTION	:=	Built with devkitARM & libctru
+APP_AUTHOR		:=	Unspecified Author
+APP_ICON		:=	$(CTRULIB)/default_icon.png
+
+SOURCE		:=	source
 BUILD		:=	build
-ifneq ($(strip $(NATIVE)),)
-	TARGET	:=	$(TARGET)-native
-	BUILD	:=	$(BUILD)-native
-endif
-SOURCES		:=	source source/panel source/panel/color_editor
-DATA		:=	data
-INCLUDES	:=	include
-GRAPHICS	:=	gfx
-GFXBUILD	:=	$(BUILD)
-#ROMFS		:=	romfs
-#GFXBUILD	:=	$(ROMFS)/gfx
-
-#---------------------------------------------------------------------------------
-# options for code generation
-#---------------------------------------------------------------------------------
-ifeq ($(strip $(NATIVE)),)
-	ARCH	:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
-endif
-
-CFLAGS	:=	-g -Wall -O2 $(ARCH) $(INCLUDE)
-ifeq ($(strip $(NATIVE)),)
-	CFLAGS	+=  -mword-relocations -ffunction-sections -D__3DS__
-endif
-
-ASFLAGS	:=	-g $(ARCH)
-
-LDFLAGS	:=	-g $(ARCH) -Wl,-Map,$(notdir $*.map)
-ifeq ($(strip $(NATIVE)),)
-	LDFLAGS	+=	-specs=$(SPECDIR)3dsx.specs
-endif
-
-LIBS	:= -lm
-ifeq ($(strip $(NATIVE)),)
-	LIBS	+= -lctru
-else
-	LIBS	+= -lSDL3
-endif
-
-#---------------------------------------------------------------------------------
-# list of directories containing libraries, this must be the top level containing
-# include and lib
-#---------------------------------------------------------------------------------
-LIBDIRS	:= $(CTRULIB)
+TARGET		?=	3ds
 
 
-#---------------------------------------------------------------------------------
-# no real need to edit anything past this point unless you need to add additional
-# rules for different file extensions
-#---------------------------------------------------------------------------------
-ifneq ($(BUILD),$(notdir $(CURDIR)))
-#---------------------------------------------------------------------------------
-
-export OUTPUT	:=	$(CURDIR)/$(TARGET)
-export TOPDIR	:=	$(CURDIR)
-ifeq ($(strip $(NATIVE)),)
-	RESULT		:=	$(OUTPUT).3dsx
-else
-	RESULT		:=	$(OUTPUT).elf
-endif
-
-export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
-			$(foreach dir,$(GRAPHICS),$(CURDIR)/$(dir)) \
-			$(foreach dir,$(DATA),$(CURDIR)/$(dir))
-
-export DEPSDIR	:=	$(CURDIR)/$(BUILD)
-
-CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-CPPFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
-SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
-PICAFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.v.pica)))
-SHLISTFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.shlist)))
-GFXFILES	:=	$(foreach dir,$(GRAPHICS),$(notdir $(wildcard $(dir)/*.t3s)))
-BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.*)))
-
-#---------------------------------------------------------------------------------
-# use CXX for linking C++ projects, CC for standard C
-#---------------------------------------------------------------------------------
-ifeq ($(strip $(CPPFILES)),)
-#---------------------------------------------------------------------------------
-	export LD	:=	$(CC)
-#---------------------------------------------------------------------------------
-else
-#---------------------------------------------------------------------------------
-	export LD	:=	$(CXX)
-#---------------------------------------------------------------------------------
-endif
-#---------------------------------------------------------------------------------
-
-#---------------------------------------------------------------------------------
-ifeq ($(GFXBUILD),$(BUILD))
-#---------------------------------------------------------------------------------
-export T3XFILES :=  $(GFXFILES:.t3s=.t3x)
-#---------------------------------------------------------------------------------
-else
-#---------------------------------------------------------------------------------
-export ROMFS_T3XFILES	:=	$(patsubst %.t3s, $(GFXBUILD)/%.t3x, $(GFXFILES))
-export T3XHFILES		:=	$(patsubst %.t3s, $(BUILD)/%.h, $(GFXFILES))
-#---------------------------------------------------------------------------------
-endif
-#---------------------------------------------------------------------------------
-
-export OFILES_SOURCES 	:=	$(CPPFILES:.cpp=.o) $(CFILES:.c=.o) $(SFILES:.s=.o)
-
-export OFILES_BIN	:=	$(addsuffix .o,$(BINFILES)) \
-			$(PICAFILES:.v.pica=.shbin.o) $(SHLISTFILES:.shlist=.shbin.o) \
-			$(addsuffix .o,$(T3XFILES))
-
-export OFILES := $(OFILES_BIN) $(OFILES_SOURCES)
-
-export HFILES	:=	$(PICAFILES:.v.pica=_shbin.h) $(SHLISTFILES:.shlist=_shbin.h) \
-			$(addsuffix .h,$(subst .,_,$(BINFILES))) \
-			$(GFXFILES:.t3s=.h)
-
-export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
-			$(foreach dir,$(LIBDIRS),-I$(dir)/include) \
-			-I$(CURDIR)/$(BUILD)
-
-export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
-
-export _3DSXDEPS	:=	$(if $(NO_SMDH),,$(OUTPUT).smdh)
-
-ifeq ($(strip $(ICON)),)
-	icons := $(wildcard *.png)
-	ifneq (,$(findstring $(TARGET).png,$(icons)))
-		export APP_ICON := $(TOPDIR)/$(TARGET).png
-	else
-		ifneq (,$(findstring icon.png,$(icons)))
-			export APP_ICON := $(TOPDIR)/icon.png
-		endif
+ifeq ($(strip $(TARGET)),3ds)
+	ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>devkitPro")
 	endif
-else
-	export APP_ICON := $(TOPDIR)/$(ICON)
+	PREFIX			:=	arm-none-eabi-
+
+	T_CC			:=	$(PREFIX)gcc
+	T_NM			:=	$(PREFIX)gcc-nm
+	PATH			:=	$(DEVKITPATH)/devkitARM/bin:$(PATH)
+
+	ARCH			:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
+	ARCH_CFLAGS		:=  -mword-relocations -ffunction-sections -D__3DS__
+	ARCH_LDFLAGS	:=	-specs=$(SPECDIR)3dsx.specs
+	LIBDIRS			:=	$(CTRULIB)
+	ARCH_LIBS		:=	-lctru
+	RESULT			:=	$(BUILD)/$(NAME).3dsx
+endif
+ifeq ($(strip $(TARGET)),native)
+	T_CC			:=	$(CC)
+	T_NM			:=	$(NM)
+
+	BUILD			:=	$(BUILD)-native
+	ARCH			:=
+	ARCH_CFLAGS		:=
+	ARCH_LDFLAGS	:=
+	LIBDIRS			:=
+	ARCH_LIBS		:= -lSDL3
+	RESULT			:=	$(BUILD)/$(NAME).elf
 endif
 
-ifeq ($(strip $(NO_SMDH)),)
-	export _3DSXFLAGS += --smdh=$(CURDIR)/$(TARGET).smdh
-endif
+T_LD		:=	$(T_CC)
 
-ifneq ($(ROMFS),)
-	export _3DSXFLAGS += --romfs=$(CURDIR)/$(ROMFS)
-endif
+INCLUDE		:=	$(foreach dir,$(LIBDIRS),-I$(dir)/include)
+LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+
+CFLAGS	:=	-g -Wall -O2 $(ARCH) $(INCLUDE) $(ARCH_CFLAGS)
+LDFLAGS	=	-g $(ARCH) -Wl,-Map,$*.map $(ARCH_LDFLAGS)
+LIBS	:=	-lm $(ARCH_LIBS)
+
+CFILES		:=	$(shell find $(SOURCE) -name *.c)
+OFILES		:=	$(foreach ofile,$(CFILES:.c=.o),$(BUILD)/$(ofile))
+SOURCEDIRS	:=	$(sort $(foreach cfile,$(CFILES),$(dir $(cfile))))
+DFILES		:=	$(foreach dir,$(SOURCEDIRS),$(BUILD)/$(dir)/*.d)
 
 .PHONY: all native clean clean_inner
 
-#---------------------------------------------------------------------------------
-all: $(BUILD) $(GFXBUILD) $(DEPSDIR) $(ROMFS_T3XFILES) $(T3XHFILES)
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile $(RESULT)
+all: $(RESULT)
 
 native:
-	@NATIVE=1 CC=$(NATIVE_CC) NM=$(NATIVE_NM) $(MAKE) --no-print-directory
+	@$(MAKE) --no-print-directory TARGET=native
 
-$(BUILD):
-	@mkdir -p $@
-
-ifneq ($(GFXBUILD),$(BUILD))
-$(GFXBUILD):
-	@mkdir -p $@
-endif
-
-ifneq ($(DEPSDIR),$(BUILD))
-$(DEPSDIR):
-	@mkdir -p $@
-endif
-
-#---------------------------------------------------------------------------------
 clean_inner:
-	@rm -fr $(BUILD) $(TARGET).3dsx $(OUTPUT).smdh $(TARGET).elf $(GFXBUILD)
+	@rm -rf $(BUILD)
 clean: clean_inner
 	@echo clean ...
-	@NATIVE=1 $(MAKE) --no-print-directory clean_inner
+	@$(MAKE) --no-print-directory TARGET=native clean_inner
 
-#---------------------------------------------------------------------------------
-$(GFXBUILD)/%.t3x	$(BUILD)/%.h	:	%.t3s
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@tex3ds -i $< -H $(BUILD)/$*.h -d $(DEPSDIR)/$*.d -o $(GFXBUILD)/$*.t3x
+$(BUILD):
+	@mkdir $@ $(foreach dir,$(SOURCEDIRS),$@/$(dir))
 
-#---------------------------------------------------------------------------------
-else
+$(BUILD)/%.o: %.c | $(BUILD)
+	$(SILENTMSG) cc $<
+	$(SILENTCMD)$(T_CC) -MMD -MP -MF $(BUILD)/$*.d $(CFLAGS) -c $< -o $@
 
-#---------------------------------------------------------------------------------
-# main targets
-#---------------------------------------------------------------------------------
-$(OUTPUT).3dsx	:	$(OUTPUT).elf $(_3DSXDEPS)
+%.elf: $(OFILES) | $(BUILD)
+	$(SILENTMSG) ld $@
+	$(SILENTCMD)$(T_LD) $(LDFLAGS) $(OFILES) $(LIBPATHS) $(LIBS) -o $@
+	$(SILENTCMD)$(T_NM) -CSn $@ > $*.lst
 
-$(OFILES_SOURCES) : $(HFILES)
+%.3dsx: %.elf %.smdh | $(BUILD)
+	$(SILENTMSG) 3dsxtool $@
+	$(SILENTCMD)3dsxtool $< $@ --smdh=$*.smdh
 
-$(OUTPUT).elf	:	$(OFILES)
+%.smdh: $(APP_ICON) $(MAKEFILE_LIST) | $(BUILD)
+	$(SILENTMSG) smdhtool $@
+	$(SILENTCMD)smdhtool --create \
+		"$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $(APP_ICON) $@
 
-#---------------------------------------------------------------------------------
-# you need a rule like this for each extension you use as binary data
-#---------------------------------------------------------------------------------
-%.bin.o	%_bin.h :	%.bin
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)
-
-#---------------------------------------------------------------------------------
-.PRECIOUS	:	%.t3x %.shbin
-#---------------------------------------------------------------------------------
-%.t3x.o	%_t3x.h :	%.t3x
-#---------------------------------------------------------------------------------
-	$(SILENTMSG) $(notdir $<)
-	$(bin2o)
-
-#---------------------------------------------------------------------------------
-%.shbin.o %_shbin.h : %.shbin
-#---------------------------------------------------------------------------------
-	$(SILENTMSG) $(notdir $<)
-	$(bin2o)
-
--include $(DEPSDIR)/*.d
-
-#---------------------------------------------------------------------------------------
-endif
-#---------------------------------------------------------------------------------------
+-include $(DFILES)

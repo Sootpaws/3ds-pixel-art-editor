@@ -19,8 +19,8 @@
                 toolPkgs = toolchain.packages.${system};
             });
         buildEnv = toolPkgs: rec {
-            DEVKITARM = "${toolPkgs.devkitarm-rules}/devkitARM";
-            DEVKITPRO = "${DEVKITARM}/..";
+            DEVKITPRO = "${toolPkgs.devkitarm-rules}/..";
+            DEVKITPATH = toolPkgs.devkitarm;
             CTRULIB = "${toolPkgs.libctru}/libctru";
             SPECDIR = "${toolPkgs.devkitarm-crtls}/devkitARM/arm-none-eabi/lib/";
         };
@@ -38,15 +38,14 @@
             sourceRoot = ".";
             postUnpack = "mv *-source ${pname}; cd ${pname}";
 
-            installPhase = "mkdir $out; cp ${pname}.3dsx $out";
+            installPhase = "mkdir $out; cp build/${pname}.3dsx $out";
         } // buildEnv toolPkgs);
         sname = "pixel-art-editor";
-        pixel-art-editor-native = { pkgs, toolPkgs, ... }: pkgs.stdenv.mkDerivation (rec {
+        pixel-art-editor-native = { pkgs, ... }: pkgs.stdenv.mkDerivation (rec {
             pname = "pixel-art-editor-native";
             inherit version;
 
             nativeBuildInputs = [
-                toolPkgs.devkitArm
                 pkgs.sdl3
             ];
 
@@ -55,10 +54,10 @@
             sourceRoot = ".";
             postUnpack = "mv *-source ${sname}; cd ${sname}";
 
-            makeFlags = "NATIVE=1";
+            makeFlags = "TARGET=native";
 
-            installPhase = "mkdir $out; cp ${pname}.elf $out";
-        } // buildEnv toolPkgs);
+            installPhase = "mkdir $out; cp build-native/${sname}.elf $out/${pname}";
+        });
     in {
         packages = forSystems (input: {
             pixel-art-editor = pixel-art-editor input;
