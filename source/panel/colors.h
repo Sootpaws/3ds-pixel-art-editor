@@ -7,6 +7,10 @@
 #define COLOR_SIZE 32
 #define COLOR_BORDER 2
 
+typedef struct {
+    u16 scroll;
+} StateColors;
+
 void render_colors(Framebuffer fb);
 
 #endif

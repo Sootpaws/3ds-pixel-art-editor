@@ -1,7 +1,15 @@
 #ifndef _H_PANEL_FILE_PICKER
 #define _H_PANEL_FILE_PICKER
 
+#include <stddef.h>
 #include "../common.h"
+
+typedef struct {
+    char* current_path;
+    char** entries;
+    size_t count;
+    u16 scroll;
+} StateFilePicker;
 
 /// Returns NULL normally, returns path string pointer on select
 char* input_file_picker(

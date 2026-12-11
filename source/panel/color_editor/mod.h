@@ -8,6 +8,10 @@ typedef enum {
     EDITOR_HSV,
 } ColorEditor;
 
+typedef struct {
+    ColorEditor editor;
+} StateColorEditor;
+
 Color input_color_editor(Color current_color, touchPosition current_touch);
 void render_color_editor(Framebuffer fb);
 

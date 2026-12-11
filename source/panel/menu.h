@@ -11,6 +11,10 @@ typedef enum {
     MENU_NONE,
 } Menu;
 
+typedef struct {
+    Menu current;
+} StateMenu;
+
 void input_menu(
     float circle_magnitude,
     circlePosition last_circle,

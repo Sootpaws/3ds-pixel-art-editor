@@ -2,8 +2,8 @@
 #define _H_STATE
 
 #include <stddef.h>
-#include "panel/color_editor/mod.h"
-#include "panel/menu.h"
+#include "common.h"
+#include "panel/mod.h"
 
 #define UNDO_BUFFER_SIZE 64
 
@@ -114,39 +114,7 @@ typedef struct {
     } undo;
 
     /// Panel-specific state
-    struct {
-        /// Color editor panel
-        struct {
-            ColorEditor editor;
-        } color_editor;
-
-        /// Colors panel
-        struct {
-            u16 scroll;
-        } colors;
-
-        /// File picker panel
-        struct {
-            char* current_path;
-            char** entries;
-            size_t count;
-            u16 scroll;
-        } file_picker;
-
-        /// Image panel
-        struct {
-            float x;
-            float y;
-            /// Raw zoom accumulator, use get_zoom_factor for the
-            /// actual scaling factor
-            u32 zoom;
-        } image;
-
-        /// Menu panel
-        struct {
-            Menu current;
-        } menu;
-    } panel;
+    StatePanel panel;
 
     /// Input tracking data
     struct {

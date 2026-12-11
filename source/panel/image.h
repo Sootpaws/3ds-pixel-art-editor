@@ -3,6 +3,14 @@
 
 #include "../common.h"
 
+typedef struct {
+    float x;
+    float y;
+    /// Raw zoom accumulator, use get_zoom_factor for the
+    /// actual scaling factor
+    u32 zoom;
+} StateImage;
+
 void render_image(Framebuffer fb);
 
 #endif
