@@ -83,6 +83,7 @@ UI_Layout get_layout(Tool current_tool) {
         case TOOL_ZOOM:
         case TOOL_FILL:
         case TOOL_DRAW:
+        case TOOL_ERASE:
         case TOOL_LINE:
         case TOOL_SAMPLE:
             return LAYOUT_IMAGE;

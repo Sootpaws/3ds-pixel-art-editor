@@ -12,6 +12,7 @@ typedef enum {
     TOOL_EXPORT,
     TOOL_FILL,
     TOOL_DRAW,
+    TOOL_ERASE,
     TOOL_LINE,
     TOOL_SAMPLE,
     TOOL_COLOR_SLIDE,

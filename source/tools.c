@@ -22,6 +22,10 @@ void input_tools(
         state_cache.input.drag_start = current_touch;
     }
 
+    s16 start_x;
+    s16 start_y;
+    s16 end_x;
+    s16 end_y;
     switch (state_cache.current_tool) {
         case TOOL_ZOOM:
             if (use_tool) state_cache.panel.image.zoom -= drag_y;
@@ -50,14 +54,29 @@ void input_tools(
             }
             break;
         case TOOL_DRAW:
-            s16 start_x = screen_to_image_x(last_touch.px);
-            s16 start_y = screen_to_image_y(last_touch.py);
-            s16 end_x = screen_to_image_x(current_touch.px);
-            s16 end_y = screen_to_image_y(current_touch.py);
+            start_x = screen_to_image_x(last_touch.px);
+            start_y = screen_to_image_y(last_touch.py);
+            end_x = screen_to_image_x(current_touch.px);
+            end_y = screen_to_image_y(current_touch.py);
             if (tool_active && last_touch_active) {
                 draw_line(start_x, start_y, end_x, end_y);
             } else if (tool_active && !last_touch_active) {
                 start_action(state_cache.current_color);
+                draw_line(end_x, end_y, end_x, end_y);
+            } else if (!tool_active && last_touch_active) {
+                end_action();
+            }
+            break;
+        case TOOL_ERASE:
+            start_x = screen_to_image_x(last_touch.px);
+            start_y = screen_to_image_y(last_touch.py);
+            end_x = screen_to_image_x(current_touch.px);
+            end_y = screen_to_image_y(current_touch.py);
+            if (tool_active && last_touch_active) {
+                draw_line(start_x, start_y, end_x, end_y);
+            } else if (tool_active && !last_touch_active) {
+                // Color 0 is always present and fully transparent
+                start_action(0);
                 draw_line(end_x, end_y, end_x, end_y);
             } else if (!tool_active && last_touch_active) {
                 end_action();

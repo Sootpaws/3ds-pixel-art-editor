@@ -108,7 +108,7 @@ static void select_menu_draw(Quadrant input_quadrant) {
             state_cache.current_tool = TOOL_DRAW;
             break;
         case QUADRANT_DOWN:
-            // Eraser
+            state_cache.current_tool = TOOL_ERASE;
             break;
         case QUADRANT_LEFT:
             state_cache.current_tool = TOOL_LINE;
