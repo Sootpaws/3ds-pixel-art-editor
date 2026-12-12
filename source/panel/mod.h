@@ -15,6 +15,7 @@ typedef struct {
     StateMenu menu;
 } StatePanel;
 
+void initialize_panel();
 void render();
 
 #endif

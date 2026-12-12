@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <string.h>
 #include "../common.h"
 #include "../state.h"
 #include "colors.h"
@@ -5,6 +7,19 @@
 #include "file_picker.h"
 #include "image.h"
 #include "status.h"
+
+void initialize_panel() {
+    state_cache.panel.color_editor.editor = EDITOR_HSV;
+    state_cache.panel.colors.scroll = 0;
+    state_cache.panel.file_picker.current_path = malloc(sizeof(char) * 2);
+    strcpy(state_cache.panel.file_picker.current_path, "/");
+    state_cache.panel.file_picker.entries = malloc(sizeof(char*) * 8);
+    file_picker_scan();
+    state_cache.panel.image.x = -state_cache.image_size / 2;
+    state_cache.panel.image.y = -state_cache.image_size / 2;
+    state_cache.panel.image.zoom = 500;
+    state_cache.panel.menu.current = MENU_NONE;
+}
 
 void render() {
     // Get framebuffers for this frame
