@@ -144,7 +144,7 @@ float get_zoom_factor();
 void undo();
 void redo();
 
-void start_action();
+void start_action(u16 color);
 void end_action();
 
 void set_pixel(u16 x, u16 y);

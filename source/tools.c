@@ -42,7 +42,7 @@ void input_tools(
                 if (in_bounds(x, y, state_cache.image_size, state_cache.image_size)) {
                     u8 replace = state_save.image[x + y * state_cache.image_size];
                     if (replace != state_cache.current_color) {
-                        start_action();
+                        start_action(state_cache.current_color);
                         flood_fill(x, y, replace);
                         end_action();
                     }
@@ -57,7 +57,7 @@ void input_tools(
             if (tool_active && last_touch_active) {
                 draw_line(start_x, start_y, end_x, end_y);
             } else if (tool_active && !last_touch_active) {
-                start_action();
+                start_action(state_cache.current_color);
                 draw_line(end_x, end_y, end_x, end_y);
             } else if (!tool_active && last_touch_active) {
                 end_action();
@@ -69,7 +69,7 @@ void input_tools(
                 s16 start_y = screen_to_image_y(state_cache.input.drag_start.py);
                 s16 end_x = screen_to_image_x(last_touch.px);
                 s16 end_y = screen_to_image_y(last_touch.py);
-                start_action();
+                start_action(state_cache.current_color);
                 draw_line(start_x, start_y, end_x, end_y);
                 end_action();
             }
