@@ -130,7 +130,7 @@ static void select_menu_color(Quadrant input_quadrant, bool use_key) {
             break;
         case QUADRANT_RIGHT:
             if (!use_key) {
-                if (state_cache.current_tool != 0) {
+                if (state_cache.current_color != 0) {
                     state_cache.current_tool = TOOL_COLOR_EDIT;
                     edit_color_start(state_cache.current_color);
                 }
@@ -172,9 +172,6 @@ static void select_menu_color(Quadrant input_quadrant, bool use_key) {
         Merge down / Delete
 
         Scale current layer
-
-    Top screen info:
-        Current tool
 */
 
 void render_menu(Framebuffer fb) {

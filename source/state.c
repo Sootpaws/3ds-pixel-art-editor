@@ -268,9 +268,14 @@ void move_color(u16 start_index, u16 end_index, bool slide) {
     if (
         start_index == 0 ||
         end_index == 0 ||
-        color_at_display(start_index) == 0 ||
-        start_index == end_index
+        color_at_display(start_index) == 0
     ) return;
+    if (slide) {
+        for (u16 i = end_index; i < start_index; i++) {
+            if (color_at_display(i) != 0) end_index = i + 1;
+        }
+    }
+    if (start_index == end_index) return;
     UndoEntry* entry = UndoEntry_alloc();
     end_action();
     entry->action = ACTION_COLOR_MOVE;
