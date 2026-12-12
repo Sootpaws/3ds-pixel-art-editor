@@ -7,6 +7,10 @@
 
 #define self state_cache.panel.color_editor
 
+void initialize_panel_color_editor() {
+    self.editor = EDITOR_HSV;
+}
+
 Color input_color_editor(Color current_color, touchPosition current_touch) {
     switch (self.editor) {
         case EDITOR_HEX:

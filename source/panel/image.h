@@ -11,6 +11,8 @@ typedef struct {
     u32 zoom;
 } StateImage;
 
+void initialize_panel_image();
+
 void render_image(Framebuffer fb);
 
 #endif

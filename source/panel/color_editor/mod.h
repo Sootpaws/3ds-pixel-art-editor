@@ -12,6 +12,8 @@ typedef struct {
     ColorEditor editor;
 } StateColorEditor;
 
+void initialize_panel_color_editor();
+
 Color input_color_editor(Color current_color, touchPosition current_touch);
 void render_color_editor(Framebuffer fb);
 

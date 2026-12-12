@@ -1,7 +1,6 @@
 #include "state.h"
 #include <math.h>
 #include <stdlib.h>
-#include <string.h>
 #include "panel/file_picker.h"
 
 UndoEntry* UndoEntry_alloc();

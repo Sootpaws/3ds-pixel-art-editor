@@ -10,6 +10,10 @@ static void select_menu_misc(Quadrant input_quadrant, bool use_key);
 static void select_menu_draw(Quadrant input_quadrant);
 static void select_menu_color(Quadrant input_quadrant, bool use_key);
 
+void initialize_panel_menu() {
+    self.current = MENU_NONE;
+}
+
 void input_menu(
     float circle_magnitude,
     circlePosition last_circle,

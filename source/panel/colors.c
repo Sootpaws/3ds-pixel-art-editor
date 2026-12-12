@@ -6,6 +6,10 @@
 #define BORDER_FRAME_START (COLOR_SIZE - COLOR_BORDER)
 #define BORDER_MAIN_START (BORDER_FRAME_START + 1)
 
+void initialize_panel_colors() {
+    state_cache.panel.colors.scroll = 0;
+}
+
 void render_colors(Framebuffer fb) {
     u16 colors_per_row = fb.width / COLOR_SIZE;
     for (u16 i = 0; i < state_save.colors.size; i++) {

@@ -11,6 +11,8 @@ typedef struct {
     u16 scroll;
 } StateColors;
 
+void initialize_panel_colors();
+
 void render_colors(Framebuffer fb);
 
 #endif

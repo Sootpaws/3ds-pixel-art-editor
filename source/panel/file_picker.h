@@ -11,6 +11,8 @@ typedef struct {
     u16 scroll;
 } StateFilePicker;
 
+void initialize_panel_file_picker();
+
 /// Returns NULL normally, returns path string pointer on select
 char* input_file_picker(
     touchPosition current_touch, bool touch_active, bool last_touch_active

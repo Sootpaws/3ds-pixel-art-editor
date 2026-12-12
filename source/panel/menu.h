@@ -15,6 +15,8 @@ typedef struct {
     Menu current;
 } StateMenu;
 
+void initialize_panel_menu();
+
 void input_menu(
     float circle_magnitude,
     circlePosition last_circle,

@@ -3,6 +3,12 @@
 
 static Color color_at(u16 x, u16 y);
 
+void initialize_panel_image() {
+    state_cache.panel.image.x = -state_cache.image_size / 2;
+    state_cache.panel.image.y = -state_cache.image_size / 2;
+    state_cache.panel.image.zoom = 500;
+}
+
 void render_image(Framebuffer fb) {
     // Based on the algorithm from
     // https://github.com/jagregory/abrash-black-book/blob/master/src/chapter-36.md

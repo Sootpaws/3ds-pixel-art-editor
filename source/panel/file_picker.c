@@ -9,6 +9,13 @@
 
 #define self state_cache.panel.file_picker
 
+void initialize_panel_file_picker() {
+    self.current_path = malloc(sizeof(char) * 2);
+    strcpy(self.current_path, "/");
+    self.entries = malloc(sizeof(char*) * 8);
+    file_picker_scan();
+}
+
 char* input_file_picker(
     touchPosition current_touch, bool touch_active, bool last_touch_active
 ) {
